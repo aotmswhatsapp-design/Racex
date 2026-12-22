@@ -1,4 +1,4 @@
-# Royal Car Accessories (RACEX) — Three.js Showroom & Full-Stack Storefront
+# Car Accessories — Three.js Showroom & Full-Stack Storefront
 
 Full-stack automotive accessories storefront and interactive 3D vehicle showroom built with **Vite**, **Three.js**, **Express 5**, **Prisma**, and **Supabase PostgreSQL**.
 
