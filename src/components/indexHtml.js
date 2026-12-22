@@ -1,0 +1,335 @@
+/**
+ * JavaScript conversion of royal-car-main/index.html
+ * Preserves 100% of the original markup, IDs, classes, ARIA attributes, and JSON-LD schema.
+ */
+
+export function injectStructuredData() {
+  if (document.querySelector('script[data-racex-schema]')) return;
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.setAttribute('data-racex-schema', 'true');
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'AutoPartsStore',
+    name: 'ROYAL CAR ACCESSORIES',
+    telephone: '+919912438876',
+    logo: 'assets/logo/racex-logo.png',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '#2B, Near Old Andhra Hospital, Prakasam Road, Governerpet',
+      addressLocality: 'Vijayawada',
+      addressRegion: 'Andhra Pradesh',
+      postalCode: '520002',
+      addressCountry: 'IN',
+    },
+  });
+  document.head.appendChild(script);
+}
+
+export function renderIndexShell() {
+  return `
+  <!-- Preloader (shown only when landing on home route) -->
+  <div id="preloader" class="preloader is-hidden" role="status" aria-live="polite"
+    aria-label="Loading ROYAL CAR ACCESSORIES showcase">
+    <div class="preloader-inner">
+      <img src="assets/logo/racex-logo.png?v=20261218q" alt="RACEX — Royal Accessories" width="1888" height="418" class="preloader-logo" />
+      <div class="preloader-bar-track" aria-hidden="true">
+        <div id="preloader-bar" class="preloader-bar"></div>
+      </div>
+      <div class="preloader-meta">
+        <span class="mono-label">INITIALIZING SHOWROOM</span>
+        <span id="preloader-pct" class="mono-label">000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Film grain overlay (home route only) -->
+  <canvas id="grain-canvas" class="grain-canvas" aria-hidden="true"></canvas>
+
+  <!-- Persistent Fixed Navigation -->
+  <header id="site-nav" class="site-nav">
+    <span class="nav-sheen" aria-hidden="true"></span>
+    <div class="nav-shell">
+      <div class="nav-inner">
+        <a href="#/" class="nav-brand" data-cursor="VIEW" aria-label="RACEX — Royal Accessories Home">
+          <img src="assets/logo/racex-logo.png?v=20261218q" alt="RACEX — Royal Accessories" width="1888" height="418" decoding="async" class="nav-logo" />
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <div class="nav-mega-item" data-mega="products">
+            <button type="button" class="nav-mega-trigger" id="mega-trigger-products" aria-expanded="false"
+              aria-haspopup="true" aria-controls="mega-panel-products" data-cursor="VIEW">
+              <span>PRODUCTS</span>
+              <svg class="nav-mega-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="mega-dropdown mega-dropdown-products" id="mega-panel-products" role="region"
+              aria-label="Product categories">
+              <div class="mega-panel mega-panel-products">
+                <ul class="mega-list" id="mega-products-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="nav-mega-item" data-mega="seats">
+            <button type="button" class="nav-mega-trigger" id="mega-trigger-seats" aria-expanded="false"
+              aria-haspopup="true" aria-controls="mega-panel-seats" data-cursor="VIEW">
+              <span>SEAT COVERS</span>
+              <svg class="nav-mega-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="mega-dropdown mega-dropdown-seats" id="mega-panel-seats" data-stage="0" role="region"
+              aria-label="Seat covers by car">
+              <div class="mega-seats-row">
+                <div class="mega-panel mega-panel-makes" id="mega-panel-makes">
+                  <ul class="mega-list" id="mega-makes-list" aria-label="Car manufacturers"></ul>
+                </div>
+                <div class="mega-panel mega-panel-models" id="mega-panel-models" hidden>
+                  <div class="mega-panel-head" id="mega-models-head"></div>
+                  <ul class="mega-list" id="mega-models-list" aria-label="Car models"></ul>
+                </div>
+                <div class="mega-panel mega-panel-collection" id="mega-collection" aria-live="polite" hidden></div>
+              </div>
+            </div>
+          </div>
+
+          <a href="#/services" class="nav-link" data-scroll-target="services" data-cursor="VIEW">SERVICES</a>
+          <a href="#/about" class="nav-link" data-scroll-target="about" data-cursor="VIEW">ABOUT US</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#/visit" id="nav-book-btn" class="btn btn-sm nav-book-btn" data-scroll-target="enquiry-form"
+            data-cursor="BOOK">
+            <svg class="nav-book-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2" />
+            </svg>
+            <span>BOOK APPOINTMENT</span>
+          </a>
+          <a href="#/login" id="nav-auth-link" class="nav-auth-avatar" aria-label="Login or register" title="Login"
+            data-cursor="VIEW">
+            <svg class="nav-avatar-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+            </svg>
+            <span class="nav-avatar-initial" aria-hidden="true" hidden></span>
+          </a>
+          <button type="button" id="nav-cart-btn" class="nav-cart-btn" aria-label="Open cart" data-cursor="VIEW">
+            <span class="cart-icon-bay" aria-hidden="true">
+              <span class="cart-truck-anim" id="cart-truck-anim">
+                <svg width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="20" r="1.5" />
+                  <circle cx="18" cy="20" r="1.5" />
+                  <path d="M2.5 4h2.8l2.2 11h11.3l2.2-8H6.1" />
+                </svg>
+              </span>
+              <svg class="cart-pickup-static" width="20" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="18" cy="20" r="1.5" />
+                <path d="M2.5 4h2.8l2.2 11h11.3l2.2-8H6.1" />
+              </svg>
+            </span>
+            <span class="nav-cart-text">CART</span>
+            <span id="nav-cart-count" class="cart-badge">0</span>
+          </button>
+          <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-label="Open menu" aria-expanded="false"
+            aria-controls="mobile-menu" data-cursor="MENU">
+            <span>MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Full-Screen Menu -->
+  <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+    <div class="mobile-menu-header">
+      <a href="#/" class="mobile-menu-brand" aria-label="RACEX — Royal Accessories Home">
+        <img src="assets/logo/racex-logo.png?v=20261218q" alt="RACEX — Royal Accessories" width="1888" height="418" decoding="async" class="nav-logo" />
+      </a>
+      <button type="button" id="mobile-menu-close" class="btn btn-ghost btn-sm" aria-label="Close menu">CLOSE</button>
+    </div>
+    <nav class="mobile-menu-links" aria-label="Mobile navigation">
+      <a href="#/" class="mobile-menu-link">HOME</a>
+      <div class="m-acc">
+        <button type="button" class="mobile-menu-link m-acc-trigger" aria-expanded="false"
+          aria-controls="m-acc-products">
+          <span>PRODUCTS</span><span class="m-acc-icon" aria-hidden="true"></span>
+        </button>
+        <div class="m-acc-panel" id="m-acc-products" hidden>
+          <ul class="m-list" id="m-products-list"></ul>
+        </div>
+      </div>
+      <div class="m-acc">
+        <button type="button" class="mobile-menu-link m-acc-trigger" aria-expanded="false" aria-controls="m-acc-seats">
+          <span>SEAT COVERS</span><span class="m-acc-icon" aria-hidden="true"></span>
+        </button>
+        <div class="m-acc-panel" id="m-acc-seats" hidden>
+          <div class="m-drill" id="m-seats-drill"></div>
+        </div>
+      </div>
+      <a href="#/services" class="mobile-menu-link" data-scroll-target="services">SERVICES</a>
+      <a href="#/about" class="mobile-menu-link" data-scroll-target="about">ABOUT US</a>
+    </nav>
+    <div class="mobile-menu-actions" aria-label="Account and booking actions">
+      <a href="#/visit" class="btn btn-primary btn-sm mobile-book-btn" data-scroll-target="enquiry-form">BOOK
+        APPOINTMENT</a>
+      <div class="mobile-menu-secondary">
+        <a href="#/login" id="mobile-menu-auth-link" class="btn btn-outline btn-sm">LOGIN</a>
+        <a href="#/cart" class="btn btn-outline btn-sm">CART (<span id="mobile-menu-cart-count">0</span>)</a>
+      </div>
+    </div>
+    <div class="mobile-menu-footer">
+      <p class="mono-label orange">VIJAYAWADA · ANDHRA PRADESH</p>
+      <p class="mobile-menu-addr" id="mobile-menu-addr"></p>
+    </div>
+  </div>
+
+  <!-- Main View Outlet -->
+  <main id="app" tabindex="-1"></main>
+
+  <!-- Slide-in Cart Drawer -->
+  <div id="cart-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title"
+    hidden>
+    <div class="cart-drawer-head">
+      <div>
+        <span class="mono-label orange">YOUR GARAGE BAG</span>
+        <h2 id="cart-drawer-title" class="drawer-title">CART</h2>
+      </div>
+      <button type="button" id="cart-drawer-close" class="btn btn-ghost btn-sm" aria-label="Close cart">CLOSE</button>
+    </div>
+    <div id="cart-drawer-body" class="cart-drawer-body"></div>
+  </aside>
+
+  <!-- Persistent Footer -->
+  <footer id="site-footer" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <img src="assets/logo/racex-logo.png?v=20261218q" alt="RACEX — Royal Accessories" width="1888" height="418" class="footer-logo"
+            loading="lazy" />
+          <p class="footer-brand-name">ROYAL CAR ACCESSORIES</p>
+          <p class="footer-address" id="footer-address"></p>
+        </div>
+        <div class="footer-links-col">
+          <span class="mono-label orange">STUDIO</span>
+          <a href="#/services" data-scroll-target="services" data-cursor="VIEW">Services</a>
+          <a href="#/pricing" data-scroll-target="pricing" data-cursor="VIEW">Pricing</a>
+          <a href="#/visit" data-scroll-target="visit" data-cursor="VIEW">Visit</a>
+        </div>
+        <div class="footer-links-col">
+          <span class="mono-label orange">STORE</span>
+          <a href="#/shop" data-cursor="VIEW">Shop</a>
+          <a href="#/cart" data-cursor="VIEW">Cart</a>
+          <a href="#/login" id="footer-auth-link" data-cursor="VIEW">Login</a>
+        </div>
+        <div class="footer-links-col">
+          <span class="mono-label orange">CONNECT</span>
+          <a href="tel:+919912438876" id="footer-phone" data-cursor="VIEW">9912438876</a>
+          <span class="footer-hours" id="footer-hours">Open · Closes 9 PM</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="mono-label" id="footer-copyright">Copyright © 2026 ROYAL CAR ACCESSORIES.</span>
+        <div class="footer-location">
+          <svg class="footer-pin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          <span><strong>ROYAL CAR ACCESSORIES</strong> &middot; #2B, Near Old Andhra Hospital, Prakasam Road,
+            Governerpet, Vijayawada-520002, Andhra Pradesh.</span>
+        </div>
+      </div>
+    </div>
+    <div id="royal-cinema-band" class="footer-watermark royal-cinema-band" aria-label="ROYAL CAR ACCESSORIES">
+      <div id="royal-cinema-scaler" class="royal-cinema-scaler">
+        <div class="royal-cinema-wordmark">
+          <span class="sr-only">ROYAL</span>
+          <div class="royal-mask-stage" aria-hidden="true">
+            <video id="royal-mask-video" class="royal-mask-video" autoplay muted loop playsinline preload="auto"
+              poster="f4/ezgif-frame-048.jpg?v=20261217red" aria-hidden="true">
+              <source src="c4.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <svg class="royal-mask-outline" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="royalRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#EFEEEE" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#CC9C2D" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#A8A4A1" stop-opacity="0.45" />
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#royalRimGrad)" stroke-width="2" vector-effect="non-scaling-stroke">
+              <path
+                d="M16 10 L124 10 C168 10 188 32 188 68 C188 98 172 118 144 124 L192 200 L144 200 L102 128 L60 128 L60 200 L16 200 Z M60 48 L60 90 L120 90 C135 90 144 82 144 69 C144 56 135 48 120 48 Z" />
+              <path
+                d="M288 10 L326 10 C372 10 400 38 400 84 L400 126 C400 172 372 200 326 200 L288 200 C242 200 214 172 214 126 L214 84 C214 38 242 10 288 10 Z M290 48 L324 48 C346 48 358 62 358 86 L358 124 C358 148 346 162 324 162 L290 162 C268 162 256 148 256 124 L256 86 C256 62 268 48 290 48 Z" />
+              <path d="M416 10 L466 10 L506 86 L546 10 L596 10 L528 126 L528 200 L484 200 L484 126 Z" />
+              <path
+                d="M678 10 L726 10 L798 200 L750 200 L736 160 L668 160 L654 200 L606 200 Z M702 58 L680 122 L724 122 Z" />
+              <path d="M822 10 L866 10 L866 158 L984 158 L984 200 L822 200 Z" />
+            </g>
+          </svg>
+        </div>
+        <div class="royal-cinema-brand">
+          <span class="royal-cinema-rule" aria-hidden="true"></span>
+          <span class="royal-cinema-sub">ROYAL CAR ACCESSORIES</span>
+          <span class="royal-cinema-rule" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Home Icon Button (Jumps to final frame of scrolling hero animation) -->
+  <a href="#/" id="floating-home" class="floating-home" aria-label="Jump to final hero animation frame"
+    title="Hero Final Frame" data-cursor="VIEW">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5.5 9.8V20a1 1 0 0 0 1 1h3.8v-5.5h3.4V21h3.8a1 1 0 0 0 1-1V9.8" />
+    </svg>
+    <span class="sr-only">Jump to final hero animation frame</span>
+  </a>
+
+  <!-- Floating WhatsApp + Back-to-Top Controls -->
+  <div class="floating-controls">
+    <a id="floating-wa" href="#" target="_blank" rel="noopener noreferrer" class="floating-wa"
+      aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+      <svg class="floating-wa-icon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.9 11.9 0 0 0 5.82 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.19-1.24-6.19-3.51-8.41ZM12.07 21.82h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.87 9.87 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.86-9.83 9.86Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+      </svg>
+      <span class="sr-only">Chat on WhatsApp</span>
+    </a>
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" data-cursor="VIEW">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 13V3M8 3L3.5 7.5M8 3L12.5 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Printable Invoice Mount (only visible during @media print) -->
+  <div id="print-invoice" class="print-invoice" aria-hidden="true"></div>
+
+  <!-- Minimal Circular Custom Cursor (desktop fine-pointer only) -->
+  <div id="hz-cursor" class="hz-cursor" aria-hidden="true">
+    <span class="hz-cursor-ring"></span>
+    <span class="hz-cursor-dot"></span>
+  </div>
+  `;
+}
+
+export function mountIndexShell() {
+  injectStructuredData();
+  document.body.innerHTML = renderIndexShell();
+}

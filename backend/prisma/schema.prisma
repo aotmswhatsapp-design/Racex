@@ -1,0 +1,294 @@
+// Hunterz Car Accessories — Prisma schema
+//
+// Datasource: Supabase Postgres.
+//   DATABASE_URL  pooled (pgbouncer, port 6543) — used by the app at runtime
+//   DIRECT_URL    direct (port 5432)            — used by `prisma migrate`
+//
+// Conventions
+//   • ids are uuid strings so rows can be created client-side or backfilled
+//   • timestamps are UTC; presentation is the frontend's job
+//   • money is Int paise — never Float
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum AuthProvider {
+  GOOGLE
+}
+
+/// Anyone who can sign in. A CUSTOMER is a shopper; ADMIN/STAFF reach /admin.
+model User {
+  id              String     @id @default(uuid())
+  email           String     @unique
+  /// null for Google-only accounts that never set a local password
+  passwordHash    String?
+  name            String
+  avatarUrl       String?
+  phone           String?
+  role            Role       @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  isActive        Boolean    @default(true)
+  /// bumping this invalidates every outstanding JWT for the user
+  tokenVersion    Int        @default(0)
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  accounts OAuthAccount[]
+  auditLog AuditLog[]
+  products Product[]      @relation("ProductAuthor")
+  enquiries Enquiry[]     @relation("EnquiryHandler")
+  orders   Order[]        @relation("OrderHandler")
+  /// Bookings this person placed themselves, shown under "My orders".
+  placedOrders Order[]    @relation("OrderCustomer")
+
+  @@index([role])
+}
+
+/// A linked external identity. `providerAccountId` is Google's stable `sub`.
+model OAuthAccount {
+  id                String       @id @default(uuid())
+  userId            String
+  provider          AuthProvider
+  providerAccountId String
+  email             String?
+  createdAt         DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Store-level configuration, read by the admin panel and printed on invoices.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Append-only trail of security-relevant actions.
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  ip        String?
+  userAgent String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// The category vocabulary behind `Product.category`.
+///
+/// Products store the category *name* rather than a foreign key on purpose: a
+/// product row (and every order snapshot taken from it) must read correctly
+/// without a join, and renaming a category is a single backfill of that column.
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  /// Used by `/shop?category=<slug>` links.
+  slug      String   @unique
+  /// Manual order for the storefront filter bar and the admin dropdown.
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+/// A sellable accessory. `price` and `fittingCharge` are paise so no rounding
+/// error can ever reach a payment gateway.
+model Product {
+  id            String        @id @default(uuid())
+  slug          String        @unique
+  name          String
+  summary       String?
+  description   String?
+  category      String?
+  price         Int
+  fittingCharge Int           @default(0)
+  stock         Int           @default(0)
+  /// False for made-to-order services (PPF, ceramic coating): `stock` is
+  /// ignored, never decremented by a booking and never shown as a shortage.
+  trackStock    Boolean       @default(true)
+  /// Public Supabase URLs; the first entry is the cover image.
+  images        String[]      @default([])
+  status        ProductStatus @default(DRAFT)
+  /// Shown in the landing-page shop strip before the rest of the catalogue.
+  featured      Boolean       @default(false)
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  createdBy  User?       @relation("ProductAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  orderItems OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([category])
+  @@index([featured])
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum DiscountType {
+  /// `percentOff` (1-90) is read; `amountOff` is ignored.
+  PERCENT
+  /// `amountOff` in paise is read; `percentOff` is ignored.
+  FLAT
+}
+
+/// A code the customer types into the cart. Discounts are always recomputed on
+/// the server when the booking is written, so a browser cannot invent one.
+model Coupon {
+  id             String       @id @default(uuid())
+  /// Stored upper-case and compared that way.
+  code           String       @unique
+  description    String?
+  type           DiscountType
+  /// Whole percent, 1-90.
+  percentOff     Int?
+  /// Paise.
+  amountOff      Int?
+  /// Order subtotal (paise) required before the coupon applies.
+  minSubtotal    Int          @default(0)
+  maxRedemptions Int?
+  usedCount      Int          @default(0)
+  startsAt       DateTime?
+  expiresAt      DateTime?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([active])
+}
+
+/// One booking placed from the storefront cart. Prices are copied from the
+/// product rows at the moment of booking, so a later edit cannot rewrite what
+/// the customer was quoted.
+model Order {
+  id          String      @id @default(uuid())
+  /// Reference the customer sees and quotes on the phone, e.g. `HZ-7K3M9`.
+  code        String      @unique
+  name        String
+  phone       String
+  email       String?
+  vehicle     String?
+  /// Whatever the customer typed at checkout; visible on their confirmation.
+  notes       String?
+  /// Staff-only notes. Never copied to the storefront or the confirmation page.
+  internalNotes String?
+  subtotal    Int
+  fitting     Int
+  /// Coupon code that was applied, copied from the coupon row at booking time.
+  couponCode  String?
+  /// Paise taken off (subtotal + fitting) by the coupon.
+  discount    Int         @default(0)
+  /// Whole percent of GST used for this booking, e.g. 18. Copied, not joined.
+  taxRate     Int         @default(0)
+  /// Paise of GST, computed on (subtotal + fitting - discount).
+  tax         Int         @default(0)
+  total       Int
+  status      OrderStatus @default(NEW)
+  /// True once confirming this booking has taken its units out of stock, so a
+  /// second confirm cannot decrement twice and a cancel knows what to restore.
+  stockReduced Boolean    @default(false)
+  handledById String?
+  /// The signed-in shopper who placed the booking. Null on rows written
+  /// before checkout required an account, and cleared if the account is removed.
+  userId      String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  handledBy User?       @relation("OrderHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  customer  User?       @relation("OrderCustomer", fields: [userId], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  id            String  @id @default(uuid())
+  orderId       String
+  /// Kept when the product row is later removed; the snapshot below is what the
+  /// booking is actually made of.
+  productId     String?
+  name          String
+  image         String?
+  price         Int
+  fittingCharge Int     @default(0)
+  quantity      Int
+  /// True once this line's units were taken out of stock by confirming the
+  /// booking, so a later cancel restores exactly what was removed.
+  stockCounted  Boolean @default(false)
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  WON
+  LOST
+}
+
+/// One submission of the landing-page enquiry form. Nobody is required to have
+/// an account, so contact details are copied onto the row rather than joined.
+model Enquiry {
+  id          String        @id @default(uuid())
+  name        String
+  phone       String
+  email       String?
+  vehicle     String?
+  service     String
+  requirement String?
+  /// Route the visitor submitted from, e.g. `/services/ceramic-coating`.
+  source      String?
+  status      EnquiryStatus @default(NEW)
+  notes       String?
+  handledById String?
+  contactedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  handledBy User? @relation("EnquiryHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}

@@ -1,0 +1,18 @@
+{
+  "name": "royal-car-man-threejs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent Three.js-enhanced showroom experience for ROYAL CAR ACCESSORIES",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
+  }
+}

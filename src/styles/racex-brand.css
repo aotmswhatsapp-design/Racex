@@ -1,0 +1,109 @@
+/* ==========================================================================
+   RACEX — Official Logo-Derived Brand Colour System (Single Source of Truth)
+   Sources:
+     - public/assets/logo/racex-logo.png    (1888x418, exact pixel sampling)
+     - public/assets/logo/racex-logo-og.jpg (pure black #000000 background)
+
+   Base tokens reflect the exact official RaceX logo colours:
+     - Metallic Gold  ("RACE" & "Royal Accessories") : #CC9C2D / #FBC131 / #6C4809
+     - Racing Red     ("X" emblem)                   : #BF0203 / #F71112 / #6A0202
+     - Flag White     (checkered flags)              : #FEFEFE / #EFEEEE
+     - Flag Silver    (checkered flag shading)       : #A8A4A1
+     - Pure Black     (official logo background)     : #000000
+
+   Every surface & neutral step is mixed strictly from #000000 and #A8A4A1
+   so cards and nav stay sleek pure black/charcoal — zero brown/grey drift.
+   ========================================================================== */
+
+:root {
+  /* ---- 1. Exact Sampled RaceX Logo Colours (Raw Tokens) ---- */
+  --racex-gold: #CC9C2D;        /* rgb(204, 156, 45)  — 15.11% avg ("RACE" body) */
+  --racex-gold-bright: #FBC131; /* rgb(251, 193, 49)  — exact peak gold pixel in "RACE" */
+  --racex-gold-deep: #6C4809;   /* rgb(108, 72, 9)    — 23.90% avg (bevel bronze / shadow gold) */
+
+  --racex-red: #BF0203;         /* rgb(191, 2, 3)     — 10.20% avg ("X" emblem body) */
+  --racex-red-bright: #F71112;  /* rgb(247, 17, 18)   —  2.56% avg ("X" specular highlight) */
+  --racex-red-deep: #6A0202;    /* rgb(106, 2, 2)     —  4.24% avg ("X" bevel shadow) */
+
+  --racex-white: #FEFEFE;       /* rgb(254, 254, 254) — exact peak flag white (1,759 px) */
+  --racex-white-soft: #EFEEEE;  /* rgb(239, 238, 238) —  4.51% avg flag white */
+  --racex-silver: #A8A4A1;      /* rgb(168, 164, 161) —  6.27% avg flag silver */
+
+  --racex-obsidian: #000000;    /* rgb(0, 0, 0)       — official racex-logo-og.jpg background */
+  --racex-dark: #000000;        /* alias kept for compatibility */
+
+  /* ---- 2. Semantic Brand System (Neutral Black + Gold + Racing Red + White) ---- */
+  --brand-primary: var(--racex-gold);
+  --brand-primary-bright: var(--racex-gold-bright);
+  --brand-primary-deep: var(--racex-gold-deep);
+  --brand-secondary: var(--racex-red);
+  --brand-secondary-bright: var(--racex-red-bright);
+  --brand-secondary-deep: var(--racex-red-deep);
+  --brand-accent: var(--racex-red);
+
+  /* Backgrounds & Surfaces (pure black -> sleek neutral charcoal via #000000 + #A8A4A1) */
+  --bg-base: var(--racex-obsidian);
+  --bg-nav: var(--racex-obsidian);
+  --bg-dropdown: color-mix(in srgb, var(--racex-obsidian) 95%, var(--racex-silver));
+  --bg-surface: color-mix(in srgb, var(--racex-obsidian) 92%, var(--racex-silver));
+  --bg-surface-elevated: color-mix(in srgb, var(--racex-obsidian) 88%, var(--racex-silver));
+  --bg-surface-strong: color-mix(in srgb, var(--racex-obsidian) 80%, var(--racex-silver));
+
+  /* Text & Neutrals */
+  --text-primary: var(--racex-white);
+  --text-secondary: var(--racex-white-soft);
+  --text-muted: var(--racex-silver);
+  --text-subtle: color-mix(in srgb, var(--racex-silver) 58%, var(--racex-obsidian));
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(204, 156, 45, 0.22);
+  --border-strong: rgba(204, 156, 45, 0.55);
+  --border-accent: rgba(191, 2, 3, 0.65);
+
+  /* Interactive Controls */
+  --btn-primary-bg: var(--racex-gold);
+  --btn-primary-text: var(--racex-obsidian);
+  --btn-primary-hover: var(--racex-gold-bright);
+  --btn-primary-active: var(--racex-gold-deep);
+  --btn-accent-bg: var(--racex-red);
+  --btn-accent-hover: var(--racex-red-bright);
+  --btn-accent-active: var(--racex-red-deep);
+  --btn-accent-text: var(--racex-white);
+  --focus-ring: var(--racex-gold-bright);
+
+  /* Status Semantics (Strictly Logo Gold & Red) */
+  --status-ok: var(--racex-gold-bright);
+  --status-ok-bg: rgba(204, 156, 45, 0.14);
+  --status-warn: var(--racex-gold);
+  --status-error: var(--racex-red-bright);
+  --status-error-bg: rgba(191, 2, 3, 0.16);
+
+  /* ---- 3. Legacy Variable Aliases ---- */
+  --black: var(--bg-base);
+  --nav-bg: var(--bg-nav);
+  --dropdown-bg: var(--bg-dropdown);
+  --graphite: var(--bg-surface);
+  --graphite-panel: var(--bg-surface-elevated);
+  --charcoal: var(--bg-surface-strong);
+  --fog: var(--text-muted);
+  --white: var(--text-primary);
+  --silver-white: var(--text-secondary);
+  --metallic-grey: var(--text-subtle);
+  --light-grey: var(--text-primary);
+
+  --red: var(--brand-secondary);
+  --red-dark: var(--brand-secondary-deep);
+  --red-bright: var(--brand-secondary-bright);
+
+  --gold: var(--brand-primary);
+  --gold-bright: var(--brand-primary-bright);
+  --gold-champagne: color-mix(in srgb, var(--racex-gold-bright) 55%, var(--racex-gold));
+  --gold-deep: var(--brand-primary-deep);
+
+  --orange: var(--brand-primary);
+  --orange-bright: var(--brand-primary-bright);
+
+  --hairline: var(--border-subtle);
+  --ok: var(--status-ok);
+  --error: var(--status-error);
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.log
+# Runtime upload scratch space, at the package root only. The leading slash
+# matters: a bare `uploads/` also matched the source folder
+# src/modules/uploads/, which silently kept the uploads router out of git.
+/uploads/
+.DS_Store
