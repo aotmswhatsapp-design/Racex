@@ -4,4 +4,4 @@
 *.mp4 binary
 
 # Keep only the unused 67 MB reference model in Git LFS.
-public/assets/models/hunterz-car.glb filter=lfs diff=lfs merge=lfs -text
+frontend/public/assets/models/hunterz-car.glb filter=lfs diff=lfs merge=lfs -text
