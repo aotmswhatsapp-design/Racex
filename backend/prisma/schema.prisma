@@ -1,11 +1,11 @@
 // Hunterz Car Accessories — Prisma schema
 //
-// Datasource: Supabase Postgres.
-//   DATABASE_URL  pooled (pgbouncer, port 6543) — used by the app at runtime
-//   DIRECT_URL    direct (port 5432)            — used by `prisma migrate`
+// Datasource: MongoDB Atlas.
+//   DATABASE_URL  MongoDB connection string (includes database name)
 //
 // Conventions
-//   • ids are uuid strings so rows can be created client-side or backfilled
+//   • ids are uuid strings mapped to MongoDB `_id` so existing UUID validation
+//     and client-side creation continue working seamlessly
 //   • timestamps are UTC; presentation is the frontend's job
 //   • money is Int paise — never Float
 
@@ -14,9 +14,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -31,7 +30,7 @@ enum AuthProvider {
 
 /// Anyone who can sign in. A CUSTOMER is a shopper; ADMIN/STAFF reach /admin.
 model User {
-  id              String     @id @default(uuid())
+  id              String     @id @default(uuid()) @map("_id")
   email           String     @unique
   /// null for Google-only accounts that never set a local password
   passwordHash    String?
@@ -60,7 +59,7 @@ model User {
 
 /// A linked external identity. `providerAccountId` is Google's stable `sub`.
 model OAuthAccount {
-  id                String       @id @default(uuid())
+  id                String       @id @default(uuid()) @map("_id")
   userId            String
   provider          AuthProvider
   providerAccountId String
@@ -75,14 +74,14 @@ model OAuthAccount {
 
 /// Store-level configuration, read by the admin panel and printed on invoices.
 model Setting {
-  key       String   @id
+  key       String   @id @map("_id")
   value     Json
   updatedAt DateTime @updatedAt
 }
 
 /// Append-only trail of security-relevant actions.
 model AuditLog {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   userId    String?
   action    String
   ip        String?
@@ -108,7 +107,7 @@ enum ProductStatus {
 /// product row (and every order snapshot taken from it) must read correctly
 /// without a join, and renaming a category is a single backfill of that column.
 model Category {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   name      String   @unique
   /// Used by `/shop?category=<slug>` links.
   slug      String   @unique
@@ -123,7 +122,7 @@ model Category {
 /// A sellable accessory. `price` and `fittingCharge` are paise so no rounding
 /// error can ever reach a payment gateway.
 model Product {
-  id            String        @id @default(uuid())
+  id            String        @id @default(uuid()) @map("_id")
   slug          String        @unique
   name          String
   summary       String?
@@ -170,7 +169,7 @@ enum DiscountType {
 /// A code the customer types into the cart. Discounts are always recomputed on
 /// the server when the booking is written, so a browser cannot invent one.
 model Coupon {
-  id             String       @id @default(uuid())
+  id             String       @id @default(uuid()) @map("_id")
   /// Stored upper-case and compared that way.
   code           String       @unique
   description    String?
@@ -196,7 +195,7 @@ model Coupon {
 /// product rows at the moment of booking, so a later edit cannot rewrite what
 /// the customer was quoted.
 model Order {
-  id          String      @id @default(uuid())
+  id          String      @id @default(uuid()) @map("_id")
   /// Reference the customer sees and quotes on the phone, e.g. `HZ-7K3M9`.
   code        String      @unique
   name        String
@@ -239,7 +238,7 @@ model Order {
 }
 
 model OrderItem {
-  id            String  @id @default(uuid())
+  id            String  @id @default(uuid()) @map("_id")
   orderId       String
   /// Kept when the product row is later removed; the snapshot below is what the
   /// booking is actually made of.
@@ -271,7 +270,7 @@ enum EnquiryStatus {
 /// One submission of the landing-page enquiry form. Nobody is required to have
 /// an account, so contact details are copied onto the row rather than joined.
 model Enquiry {
-  id          String        @id @default(uuid())
+  id          String        @id @default(uuid()) @map("_id")
   name        String
   phone       String
   email       String?

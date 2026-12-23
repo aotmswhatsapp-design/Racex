@@ -26,7 +26,7 @@ const schema = z.object({
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  DIRECT_URL: z.string().min(1, "DIRECT_URL is required"),
+  DIRECT_URL: z.string().default(""),
 
   JWT_SECRET: z
     .string()

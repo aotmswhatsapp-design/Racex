@@ -29,7 +29,7 @@ routes.get("/health", async (_req, res) => {
   let database: "up" | "down" = "up";
 
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$runCommandRaw({ ping: 1 });
   } catch (error) {
     database = "down";
     logger.warn("health check: database unreachable", {
