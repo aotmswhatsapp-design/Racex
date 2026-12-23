@@ -20,10 +20,11 @@ const schema = z.object({
     .transform((value) =>
       value
         .split(",")
-        .map((origin) => origin.trim())
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
         .filter(Boolean),
     ),
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
+  COOKIE_SAMESITE: z.enum(["lax", "none", "strict"]).optional(),
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   DIRECT_URL: z.string().default(""),

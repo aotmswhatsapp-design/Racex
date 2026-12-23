@@ -41,9 +41,18 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: env.CORS_ORIGINS,
+      origin(origin, callback) {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        const normalized = origin.trim().replace(/\/+$/, "");
+        callback(null, env.CORS_ORIGINS.includes(normalized));
+      },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      optionsSuccessStatus: 204,
     }),
   );
 

@@ -18,7 +18,7 @@ export const originGuard: RequestHandler = (req, _res, next) => {
     return;
   }
 
-  const origin = req.get("origin");
+  const origin = req.get("origin")?.trim().replace(/\/+$/, "");
 
   if (origin && !env.CORS_ORIGINS.includes(origin)) {
     next(new ApiError(403, "FORBIDDEN_ORIGIN", "This origin is not allowed to make changes."));

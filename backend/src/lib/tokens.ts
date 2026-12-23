@@ -48,15 +48,17 @@ export function verifySession(token: string): SessionUser {
 }
 
 /**
- * `sameSite: "lax"` (not "none") is what keeps this cookie first-party: the
- * browser only ever talks to the storefront origin, which proxies /api/* to
- * this service. Nothing about the admin panel requires a cross-site cookie.
+ * In production, storefront (Vercel) and API (Render) may sit on different
+ * origins/sites, so default to `SameSite=None; Secure` (overridable via
+ * `COOKIE_SAMESITE` when served behind a same-origin proxy). In local HTTP
+ * development, stay on `SameSite=Lax` without `Secure`.
  */
 function cookieOptions(): CookieOptions {
+  const sameSite = env.COOKIE_SAMESITE ?? (isProd ? "none" : "lax");
   return {
     httpOnly: true,
-    sameSite: "lax",
-    secure: isProd,
+    sameSite,
+    secure: isProd || sameSite === "none",
     path: "/",
     maxAge: durationToSeconds(env.JWT_EXPIRES_IN) * 1000,
   };
