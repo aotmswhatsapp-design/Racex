@@ -1,2 +1,7 @@
-*.glb filter=lfs diff=lfs merge=lfs -text
-*.mp4 filter=lfs diff=lfs merge=lfs -text
+# Runtime models (<= 15 MB) and videos (<= 21 MB) are stored as normal Git
+# blobs so hosts like Vercel can deploy them without Git LFS enabled.
+*.glb binary
+*.mp4 binary
+
+# Keep only the unused 67 MB reference model in Git LFS.
+public/assets/models/hunterz-car.glb filter=lfs diff=lfs merge=lfs -text
