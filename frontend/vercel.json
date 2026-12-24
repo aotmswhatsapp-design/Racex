@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://racex-00c0.onrender.com/api/:path*"
+      "destination": "https://racex-gjpu.onrender.com/api/:path*"
     }
   ]
 }

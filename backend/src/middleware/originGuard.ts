@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { env } from "../config/env";
+import { allowedOrigins } from "../config/env";
 import { ApiError } from "../lib/errors";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -20,7 +20,7 @@ export const originGuard: RequestHandler = (req, _res, next) => {
 
   const origin = req.get("origin")?.trim().replace(/\/+$/, "");
 
-  if (origin && !env.CORS_ORIGINS.includes(origin)) {
+  if (origin && !allowedOrigins.includes(origin)) {
     next(new ApiError(403, "FORBIDDEN_ORIGIN", "This origin is not allowed to make changes."));
     return;
   }

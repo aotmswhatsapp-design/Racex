@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import { env, isProd } from "./config/env";
+import { allowedOrigins, env, isProd } from "./config/env";
 import { loadSession } from "./middleware/auth";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { originGuard } from "./middleware/originGuard";
@@ -47,7 +47,7 @@ export function createApp() {
           return;
         }
         const normalized = origin.trim().replace(/\/+$/, "");
-        callback(null, env.CORS_ORIGINS.includes(normalized));
+        callback(null, allowedOrigins.includes(normalized));
       },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],

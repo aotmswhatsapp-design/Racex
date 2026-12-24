@@ -94,6 +94,13 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 
+export const allowedOrigins = Array.from(
+  new Set([
+    ...env.CORS_ORIGINS,
+    env.FRONTEND_URL.trim().replace(/\/+$/, ""),
+  ].filter(Boolean)),
+);
+
 export const isProd = env.NODE_ENV === "production";
 
 /** Google sign-in is offered only when both halves of the credential exist. */
