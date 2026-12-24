@@ -425,7 +425,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
     try {
       const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
       if (raw) savedConfig = JSON.parse(raw);
-    } catch (_) {}
+    } catch (_) { }
 
     const state = {
       viewMode: "exterior",
@@ -437,11 +437,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
       userInteracted: false,
       selections: {
         "seat-covers": {
-          colorId: "black",
+          colorId: "tan",
           materialId: "leather",
-          stitchingId: "crimson-sport",
+          stitchingId: "tone-on-tone",
           skuId: null,
-          variant: "Obsidian Black · Nappa Leather · Red Sport Stitch"
+          variant: "Saddle Tan · Nappa Leather · Tone-on-Tone Stitch"
         },
         "led-headlights": {
           beamId: "6000k",
@@ -571,12 +571,12 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
           </div>
           <div class="sr3d-hotspot-strip" id="sr3d-hotspot-strip" role="navigation" aria-label="12 interactive car hotspots">
             ${HOTSPOTS.map(
-              (h) => `
+      (h) => `
               <button type="button" class="sr3d-hs-pill" data-hs-id="${escapeHtml(h.id)}">
                 <span class="sr3d-hs-num">${escapeHtml(h.num)}</span>
                 <span class="sr3d-hs-lbl">${escapeHtml(h.shortName)}</span>
               </button>`
-            ).join("")}
+    ).join("")}
           </div>
         </div>
 
@@ -678,20 +678,20 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     // Key Perf Fix: never re-render static shadow map every frame!
     renderer.shadowMap.autoUpdate = false;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
-    scene.fog = new THREE.FogExp2(0x000000, 0.036);
+    scene.background = new THREE.Color(0x0a0b0e);
+    scene.fog = new THREE.Fog(0x0d0f13, 11, 32);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envTex = pmrem.fromScene(roomEnv, 0.04).texture;
     roomEnv.dispose();
     scene.environment = envTex;
-    scene.environmentIntensity = 0.72;
+    scene.environmentIntensity = 0.96;
 
     // Bounding-box responsive framing helper (preserves exact desktop framing, fits full car on mobile)
     const exteriorBounds = {
@@ -710,11 +710,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         return {
           isNarrow: false,
           fov: 40,
-          distance: 6.06,
-          maxDistance: 9.0,
-          target: new THREE.Vector3(0, 0.72, 0),
-          pos: new THREE.Vector3(4.1, 1.75, 4.35),
-          elevations: [1.05, 1.85, 2.95, 0.72]
+          distance: 5.55,
+          maxDistance: 6.6,
+          target: new THREE.Vector3(0, 0.74, 0),
+          pos: new THREE.Vector3(3.75, 1.62, 4.02),
+          elevations: [1.02, 1.68, 2.75, 0.72]
         };
       }
 
@@ -781,29 +781,30 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
       target: initialFraming.target.clone()
     };
 
-    // Showroom Lighting
-    const hemiLight = new THREE.HemisphereLight(0xfff4dc, 0x160a0d, 0.50);
+    // Architectural Garage Overhead LED Lighting (cool white linear bars + crisp rim highlights)
+    const hemiLight = new THREE.HemisphereLight(0xd8e0ec, 0x16191e, 0.62);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.SpotLight(0xfff6e5, 95, 22, Math.PI / 4, 0.45, 1.5);
-    keyLight.position.set(3.8, 7.2, 4.2);
+    const keyLight = new THREE.SpotLight(0xf6f9ff, 108, 22, Math.PI / 3.0, 0.65, 1.4);
+    keyLight.position.set(1.8, 3.85, 2.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(isMobileViewport ? 512 : 1024, isMobileViewport ? 512 : 1024);
-    keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.camera.near = 1.5;
-    keyLight.shadow.camera.far = 16;
+    keyLight.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
+    keyLight.shadow.radius = 5;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.camera.near = 0.8;
+    keyLight.shadow.camera.far = 14;
     scene.add(keyLight);
 
-    const goldRimLight = new THREE.DirectionalLight(0xfbc131, 1.55);
-    goldRimLight.position.set(-4.5, 3.2, -4.0);
+    const goldRimLight = new THREE.DirectionalLight(0xdce8f8, 1.55);
+    goldRimLight.position.set(-4.5, 4.2, -4.5);
     scene.add(goldRimLight);
 
-    const redAccentLeft = new THREE.PointLight(0xbf0203, 8.0, 7.5, 1.6);
-    redAccentLeft.position.set(2.4, 0.55, -0.4);
+    const redAccentLeft = new THREE.PointLight(0xffffff, 0.0, 8.5, 1.6);
+    redAccentLeft.position.set(2.4, 3.2, 0.0);
     scene.add(redAccentLeft);
 
-    const redAccentRight = new THREE.PointLight(0xbf0203, 8.0, 7.5, 1.6);
-    redAccentRight.position.set(-2.4, 0.55, 0.4);
+    const redAccentRight = new THREE.PointLight(0xffffff, 0.0, 8.5, 1.6);
+    redAccentRight.position.set(-2.4, 3.2, 0.0);
     scene.add(redAccentRight);
 
     const interiorLight = new THREE.PointLight(0xf6f8fc, 0.0, 4.2, 1.3);
@@ -814,56 +815,811 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
     interiorRearLight.position.set(0, 1.30, -0.78);
     scene.add(interiorRearLight);
 
-    // Gold Circular Showroom Platform + Red Underglow Ring
+    // 3D Architectural Brutalist Concrete Garage (inspired by user's reference image 2):
+    // Raw concrete walls with tie-rod holes, dark corrugated steel rolling shutter bays,
+    // dark beam ceiling with 3 suspended glowing linear LED light bars, and polished
+    // concrete floor with expansion seams + soft grounded under-car contact shadow.
     const platformGroup = new THREE.Group();
     scene.add(platformGroup);
 
-    const deckMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.28, 3.44, 0.11, 64),
-      new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.28, metalness: 0.72 })
-    );
-    deckMesh.position.y = -0.055;
-    deckMesh.receiveShadow = true;
-    platformGroup.add(deckMesh);
+    function createGroundShadowTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 512, 512);
 
-    const goldRingMat = new THREE.MeshStandardMaterial({
-      color: 0xcc9c2d,
-      roughness: 0.22,
-      metalness: 0.94,
-      emissive: 0x6c4809,
-      emissiveIntensity: 0.35
-    });
-    const outerGoldRing = new THREE.Mesh(new THREE.TorusGeometry(3.30, 0.032, 14, 72), goldRingMat);
-    outerGoldRing.rotation.x = Math.PI / 2;
-    outerGoldRing.position.y = 0.005;
-    platformGroup.add(outerGoldRing);
+      const drawSoftOval = (cx, cy, rx, ry, alpha) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+        const g = ctx.createRadialGradient(0, 0, rx * 0.12, 0, 0, rx);
+        g.addColorStop(0, `rgba(6, 8, 12, ${alpha})`);
+        g.addColorStop(0.55, `rgba(6, 8, 12, ${alpha * 0.56})`);
+        g.addColorStop(1, "rgba(6, 8, 12, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
 
-    const innerGoldRing = new THREE.Mesh(new THREE.RingGeometry(2.65, 2.68, 72), goldRingMat);
-    innerGoldRing.rotation.x = -Math.PI / 2;
-    innerGoldRing.position.y = 0.003;
-    platformGroup.add(innerGoldRing);
+      drawSoftOval(256, 256, 182, 244, 0.54);
+      drawSoftOval(256, 256, 132, 200, 0.78);
+      drawSoftOval(166, 146, 36, 46, 0.68);
+      drawSoftOval(346, 146, 36, 46, 0.68);
+      drawSoftOval(166, 368, 36, 46, 0.68);
+      drawSoftOval(346, 368, 36, 46, 0.68);
 
-    const redAccentRing = new THREE.Mesh(
-      new THREE.TorusGeometry(3.43, 0.016, 10, 72),
-      new THREE.MeshBasicMaterial({ color: 0xbf0203, transparent: true, opacity: 0.72 })
-    );
-    redAccentRing.rotation.x = Math.PI / 2;
-    redAccentRing.position.y = -0.085;
-    platformGroup.add(redAccentRing);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
 
+    function createConcreteFloorTexture() {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext("2d");
+      // Deep satin-black garage floor with ultra-subtle overhead sheen
+      const g = ctx.createRadialGradient(512, 512, 40, 512, 512, 680);
+      g.addColorStop(0, "#14161b");
+      g.addColorStop(0.45, "#0b0c0f");
+      g.addColorStop(0.85, "#060709");
+      g.addColorStop(1, "#030405");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Subtle dark troweling patina patches
+      for (let i = 0; i < 420; i++) {
+        const px = (i * 173) % 1024;
+        const py = (i * 289) % 1024;
+        const r = 24 + (i % 78);
+        const pg = ctx.createRadialGradient(px, py, 2, px, py, r);
+        const light = i % 2 === 0;
+        pg.addColorStop(0, light ? "rgba(120,128,142,0.03)" : "rgba(0,0,0,0.22)");
+        pg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Fine mineral micro-grain
+      for (let i = 0; i < 9000; i++) {
+        const gx = (i * 97) % 1024;
+        const gy = (i * 193) % 1024;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.015)" : "rgba(0,0,0,0.08)";
+        ctx.fillRect(gx, gy, 2, 2);
+      }
+
+      // Clean architectural concrete slab expansion joint lines
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.92)";
+      ctx.lineWidth = 3;
+      [256, 512, 768].forEach((pos) => {
+        ctx.beginPath();
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, 1024);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, pos);
+        ctx.lineTo(1024, pos);
+        ctx.stroke();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createConcreteWallTexture(withShutter) {
+      const W = 1024;
+      const H = 512;
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext("2d");
+
+      // Deep matte black-shade architectural concrete wall base
+      const wg = ctx.createLinearGradient(0, 0, 0, H);
+      wg.addColorStop(0, "#1c1f25");
+      wg.addColorStop(0.55, "#23272e");
+      wg.addColorStop(1, "#111317");
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Mottled concrete patina & subtle vertical shadow streaks
+      for (let i = 0; i < 360; i++) {
+        const px = (i * 149) % W;
+        const py = (i * 223) % H;
+        const r = 20 + (i % 64);
+        const pg = ctx.createRadialGradient(px, py, 2, px, py, r);
+        pg.addColorStop(0, i % 2 === 0 ? "rgba(180,190,206,0.04)" : "rgba(4,5,7,0.18)");
+        pg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle architectural champagne-gold panel seam grid
+      const cols = 4;
+      const panelW = W / cols;
+      ctx.strokeStyle = "rgba(4, 5, 7, 0.88)";
+      ctx.lineWidth = 4;
+      for (let col = 1; col < cols; col++) {
+        ctx.beginPath();
+        ctx.moveTo(col * panelW, 0);
+        ctx.lineTo(col * panelW, H);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.50);
+      ctx.lineTo(W, H * 0.50);
+      ctx.stroke();
+
+      // Tie-rod holes (2x2 per slab)
+      ctx.fillStyle = "rgba(3, 4, 6, 0.94)";
+      for (let col = 0; col < cols; col++) {
+        [0.24, 0.76].forEach((fx) => {
+          [0.14, 0.37, 0.63, 0.86].forEach((fy) => {
+            ctx.beginPath();
+            ctx.arc(col * panelW + fx * panelW, fy * H, 4.0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+      }
+
+      // Overhead soft spotlight wash onto the dark wall from the 3 suspended LED bars
+      [0.25, 0.50, 0.75].forEach((lx) => {
+        const sg = ctx.createRadialGradient(W * lx, H * 0.08, 12, W * lx, H * 0.22, W * 0.24);
+        sg.addColorStop(0, "rgba(210, 222, 240, 0.14)");
+        sg.addColorStop(0.5, "rgba(180, 194, 214, 0.04)");
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, W, H);
+      });
+
+      // Bespoke brushed champagne-gold & ivory rolling shutter garage door
+      if (withShutter) {
+        const sx = W * 0.22;
+        const sy = H * 0.08;
+        const sw = W * 0.56;
+        const sh = H * 0.92;
+
+        // Recessed shadow frame around shutter
+        ctx.fillStyle = "#08090c";
+        ctx.fillRect(sx - 10, sy - 8, sw + 20, sh + 8);
+
+        // Shutter matte black-gunmetal horizontal slats
+        const slatCount = 30;
+        const slatH = sh / slatCount;
+        for (let s = 0; s < slatCount; s++) {
+          const y0 = sy + s * slatH;
+          const sg = ctx.createLinearGradient(0, y0, 0, y0 + slatH);
+          sg.addColorStop(0, "#0c0e12");
+          sg.addColorStop(0.32, "#242830");
+          sg.addColorStop(0.68, "#1b1e25");
+          sg.addColorStop(1, "#090a0d");
+          ctx.fillStyle = sg;
+          ctx.fillRect(sx, y0, sw, slatH);
+        }
+
+        // Soft warm-white overhead highlight wash across shutter slats
+        const lit = ctx.createRadialGradient(W * 0.5, sy + 20, 25, W * 0.5, sy + sh * 0.35, sw * 0.58);
+        lit.addColorStop(0, "rgba(210, 222, 240, 0.16)");
+        lit.addColorStop(0.55, "rgba(140, 154, 174, 0.04)");
+        lit.addColorStop(1, "rgba(0,0,0,0.58)");
+        ctx.fillStyle = lit;
+        ctx.fillRect(sx, sy, sw, sh);
+
+        // Dark left/right steel guide tracks
+        ctx.fillStyle = "#0a0b0e";
+        ctx.fillRect(sx - 4, sy, 10, sh);
+        ctx.fillRect(sx + sw - 6, sy, 10, sh);
+      }
+
+      // Subtle floor-base contact shadow darkening
+      const baseG = ctx.createLinearGradient(0, H * 0.80, 0, H);
+      baseG.addColorStop(0, "rgba(0,0,0,0)");
+      baseG.addColorStop(1, "rgba(0,0,0,0.68)");
+      ctx.fillStyle = baseG;
+      ctx.fillRect(0, H * 0.80, W, H * 0.20);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // Pure matte-black garage floor slab (envMapIntensity: 0 removes grey floor glare completely)
     const studioFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(18, 36),
-      new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.85, metalness: 0.15 })
+      new THREE.PlaneGeometry(15, 15),
+      new THREE.MeshStandardMaterial({
+        map: createConcreteFloorTexture(),
+        color: 0xffffff,
+        roughness: 1.0,
+        metalness: 0.0,
+        envMapIntensity: 0.0
+      })
     );
     studioFloor.rotation.x = -Math.PI / 2;
-    studioFloor.position.y = -0.112;
+    studioFloor.position.y = -0.005;
     studioFloor.receiveShadow = true;
-    scene.add(studioFloor);
+    platformGroup.add(studioFloor);
+
+    // -------------------------------------------------------------------------
+    // Auto-Show 360° Rotating Display Stand (Turntable Stage)
+    // -------------------------------------------------------------------------
+    const TURNTABLE_H = 0.14;
+    const turntableGroup = new THREE.Group();
+    turntableGroup.name = "RACEX_AutoShowTurntable";
+    platformGroup.add(turntableGroup);
+
+    function createTurntableDeckTexture() {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext("2d");
+      const cx = 512;
+      const cy = 512;
+
+      // Radial dark brushed-obsidian auto-show stage surface
+      const g = ctx.createRadialGradient(cx, cy, 30, cx, cy, 512);
+      g.addColorStop(0, "#1d2026");
+      g.addColorStop(0.55, "#111318");
+      g.addColorStop(0.88, "#090a0d");
+      g.addColorStop(1, "#050608");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Subtle concentric machined rings so rotation reads clearly
+      [180, 310, 415, 468].forEach((r, idx) => {
+        ctx.strokeStyle = idx === 3 ? "rgba(212,164,55,0.55)" : "rgba(255,255,255,0.06)";
+        ctx.lineWidth = idx === 3 ? 4 : 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // 72 precision degree ticks around the outer turntable perimeter
+      for (let i = 0; i < 72; i++) {
+        const ang = (i / 72) * Math.PI * 2;
+        const isMajor = i % 6 === 0;
+        const r0 = isMajor ? 450 : 458;
+        const r1 = 486;
+        ctx.strokeStyle = isMajor ? "rgba(240,190,64,0.72)" : "rgba(200,208,220,0.22)";
+        ctx.lineWidth = isMajor ? 4 : 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        ctx.stroke();
+      }
+
+      // Subtle cardinal brushed spoke lines
+      for (let s = 0; s < 12; s++) {
+        const ang = (s / 12) * Math.PI * 2;
+        ctx.strokeStyle = "rgba(255,255,255,0.04)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * 90, cy + Math.sin(ang) * 90);
+        ctx.lineTo(cx + Math.cos(ang) * 442, cy + Math.sin(ang) * 442);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // Fixed lower plinth skirt (stationary base anchored to garage floor)
+    const stageBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.16, 3.30, 0.06, 72),
+      new THREE.MeshStandardMaterial({
+        color: 0x0b0c10,
+        roughness: 0.78,
+        metalness: 0.20,
+        envMapIntensity: 0.14
+      })
+    );
+    stageBase.position.y = 0.03;
+    stageBase.receiveShadow = true;
+    platformGroup.add(stageBase);
+
+    // Subtle warm-gold recessed LED halo under the rotating rim
+    const stageUnderglow = new THREE.Mesh(
+      new THREE.TorusGeometry(3.17, 0.015, 10, 96),
+      new THREE.MeshBasicMaterial({ color: 0xfbc131 })
+    );
+    stageUnderglow.rotation.x = Math.PI / 2;
+    stageUnderglow.position.y = 0.062;
+    platformGroup.add(stageUnderglow);
+
+    // Soft outer floor glow pool right beneath the gold LED rim
+    const rimGlowCanvas = document.createElement("canvas");
+    rimGlowCanvas.width = 256;
+    rimGlowCanvas.height = 256;
+    const rgCtx = rimGlowCanvas.getContext("2d");
+    const rgGrad = rgCtx.createRadialGradient(128, 128, 86, 128, 128, 128);
+    rgGrad.addColorStop(0, "rgba(251,193,49,0.22)");
+    rgGrad.addColorStop(0.55, "rgba(204,156,45,0.08)");
+    rgGrad.addColorStop(1, "rgba(204,156,45,0)");
+    rgCtx.fillStyle = rgGrad;
+    rgCtx.fillRect(0, 0, 256, 256);
+    const rimGlowTex = new THREE.CanvasTexture(rimGlowCanvas);
+    rimGlowTex.colorSpace = THREE.SRGBColorSpace;
+    const rimGlowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(7.9, 7.9),
+      new THREE.MeshBasicMaterial({ map: rimGlowTex, transparent: true, depthWrite: false })
+    );
+    rimGlowPlane.rotation.x = -Math.PI / 2;
+    rimGlowPlane.position.y = 0.002;
+    platformGroup.add(rimGlowPlane);
+
+    // Rotating upper display deck (turns smoothly 360° with the car!)
+    const stageDeck = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.04, 3.12, 0.08, 72),
+      new THREE.MeshStandardMaterial({
+        map: createTurntableDeckTexture(),
+        color: 0xffffff,
+        roughness: 0.52,
+        metalness: 0.35,
+        envMapIntensity: 0.22
+      })
+    );
+    stageDeck.position.y = 0.10;
+    stageDeck.receiveShadow = true;
+    turntableGroup.add(stageDeck);
+
+    // Brushed gold chamfer trim ring riding on the rotating upper deck
+    const stageGoldRim = new THREE.Mesh(
+      new THREE.TorusGeometry(3.05, 0.020, 12, 96),
+      new THREE.MeshStandardMaterial({
+        color: 0xd4a437,
+        roughness: 0.24,
+        metalness: 0.92,
+        emissive: 0x6c4809,
+        emissiveIntensity: 0.42
+      })
+    );
+    stageGoldRim.rotation.x = Math.PI / 2;
+    stageGoldRim.position.y = 0.138;
+    turntableGroup.add(stageGoldRim);
+
+    // Grounded under-car contact shadow & 4 tire patches mounted ON the rotating stand
+    const carContactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.25, 6.05),
+      new THREE.MeshBasicMaterial({
+        map: createGroundShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.96
+      })
+    );
+    carContactShadow.rotation.x = -Math.PI / 2;
+    carContactShadow.position.y = TURNTABLE_H + 0.004;
+    turntableGroup.add(carContactShadow);
+
+    // Tight, cinematic architectural concrete garage bay (14.4m x 14.4m x 4.2m)
+    const wallH = 4.2;
+    const wallDist = 7.2;
+    const shutterWallMat = new THREE.MeshStandardMaterial({
+      map: createConcreteWallTexture(true),
+      color: 0xffffff,
+      roughness: 0.88,
+      metalness: 0.08,
+      envMapIntensity: 0.10
+    });
+    const plainWallMat = new THREE.MeshStandardMaterial({
+      map: createConcreteWallTexture(false),
+      color: 0xffffff,
+      roughness: 0.94,
+      metalness: 0.04,
+      envMapIntensity: 0.08
+    });
+
+    // Back & front hero rolling-shutter walls
+    [
+      { z: -wallDist, ry: 0, mat: shutterWallMat },
+      { z: wallDist, ry: Math.PI, mat: shutterWallMat },
+      { x: -wallDist, ry: Math.PI / 2, mat: plainWallMat },
+      { x: wallDist, ry: -Math.PI / 2, mat: plainWallMat }
+    ].forEach((cfgWall) => {
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(wallDist * 2, wallH), cfgWall.mat);
+      wall.position.set(cfgWall.x || 0, wallH * 0.5 - 0.01, cfgWall.z || 0);
+      wall.rotation.y = cfgWall.ry;
+      wall.receiveShadow = true;
+      platformGroup.add(wall);
+    });
+
+    // Dark ceiling slab + architectural steel soffit beam + 3 suspended linear LED bars
+    const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x0c0e11, roughness: 0.90, metalness: 0.18 });
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(wallDist * 2, wallDist * 2), ceilingMat);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = wallH;
+    platformGroup.add(ceiling);
+
+    const beamMat = new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.68, metalness: 0.45 });
+    const ledHousingMat = new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.4, metalness: 0.65 });
+    const ledGlowMat = new THREE.MeshBasicMaterial({ color: 0xf4f8ff });
+
+    // Crossbeam header near back & front walls (matches horizontal soffit in reference image 2)
+    [-wallDist + 1.2, 0, wallDist - 1.2].forEach((bz) => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(wallDist * 2, 0.28, 0.34), beamMat);
+      beam.position.set(0, wallH - 0.18, bz);
+      platformGroup.add(beam);
+    });
+
+    // 3 iconic suspended cool-white linear LED light bars running overhead
+    [-2.5, 0, 2.5].forEach((lx) => {
+      const barY = 3.42;
+      const barLen = 4.8;
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, barLen), ledHousingMat);
+      housing.position.set(lx, barY + 0.045, 0);
+      platformGroup.add(housing);
+
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.02, barLen - 0.08), ledGlowMat);
+      strip.position.set(lx, barY, 0);
+      platformGroup.add(strip);
+
+      // Twin slender suspension rods to ceiling
+      [-barLen * 0.38, barLen * 0.38].forEach((rz) => {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, wallH - barY, 8), ledHousingMat);
+        rod.position.set(lx, barY + (wallH - barY) * 0.5, rz);
+        platformGroup.add(rod);
+      });
+    });
+
+    // Framed Backlit Official RACEX Showroom Poster mounted on ONE concrete side wall (-X)
+    {
+      const posterGroup = new THREE.Group();
+      posterGroup.name = "RACEX_GarageWallPoster";
+      posterGroup.position.set(-wallDist + 0.08, 2.28, 0);
+      posterGroup.rotation.y = Math.PI / 2;
+
+      const posterW = 6.2;
+      const posterH = 2.2;
+
+      // Soft warm-gold backlit halo glowing on the concrete wall behind the frame
+      const haloCanvas = document.createElement("canvas");
+      haloCanvas.width = 512;
+      haloCanvas.height = 256;
+      const hCtx = haloCanvas.getContext("2d");
+      const hGrad = hCtx.createRadialGradient(256, 128, 70, 256, 128, 256);
+      hGrad.addColorStop(0, "rgba(251, 193, 49, 0.34)");
+      hGrad.addColorStop(0.55, "rgba(204, 156, 45, 0.14)");
+      hGrad.addColorStop(1, "rgba(204, 156, 45, 0)");
+      hCtx.fillStyle = hGrad;
+      hCtx.fillRect(0, 0, 512, 256);
+      const haloTex = new THREE.CanvasTexture(haloCanvas);
+      haloTex.colorSpace = THREE.SRGBColorSpace;
+      const haloPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(posterW + 2.4, posterH + 1.8),
+        new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false })
+      );
+      haloPlane.position.z = -0.05;
+      posterGroup.add(haloPlane);
+
+      // Matte obsidian outer aluminum frame box
+      const frameBox = new THREE.Mesh(
+        new THREE.BoxGeometry(posterW + 0.24, posterH + 0.24, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0f1115, roughness: 0.36, metalness: 0.72 })
+      );
+      posterGroup.add(frameBox);
+
+      // Hairline burnished-gold inner bezel border
+      const bezelMat = new THREE.MeshStandardMaterial({
+        color: 0xd4a437,
+        roughness: 0.26,
+        metalness: 0.9,
+        emissive: 0x805a10,
+        emissiveIntensity: 0.45
+      });
+      [
+        { w: posterW + 0.06, h: 0.032, x: 0, y: posterH * 0.5 + 0.016 },
+        { w: posterW + 0.06, h: 0.032, x: 0, y: -posterH * 0.5 - 0.016 },
+        { w: 0.032, h: posterH + 0.06, x: -posterW * 0.5 - 0.016, y: 0 },
+        { w: 0.032, h: posterH + 0.06, x: posterW * 0.5 + 0.016, y: 0 }
+      ].forEach((b) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, 0.025), bezelMat);
+        bar.position.set(b.x, b.y, 0.045);
+        posterGroup.add(bar);
+      });
+
+      // Brushed obsidian-carbon poster backing board
+      const backCanvas = document.createElement("canvas");
+      backCanvas.width = 512;
+      backCanvas.height = 256;
+      const bCtx = backCanvas.getContext("2d");
+      const bGrad = bCtx.createRadialGradient(256, 128, 18, 256, 128, 320);
+      bGrad.addColorStop(0, "#1c1f26");
+      bGrad.addColorStop(0.55, "#111318");
+      bGrad.addColorStop(1, "#08090c");
+      bCtx.fillStyle = bGrad;
+      bCtx.fillRect(0, 0, 512, 256);
+      // Subtle diagonal architectural carbon sheen
+      bCtx.strokeStyle = "rgba(255,255,255,0.028)";
+      bCtx.lineWidth = 2;
+      for (let i = -256; i < 768; i += 14) {
+        bCtx.beginPath();
+        bCtx.moveTo(i, 0);
+        bCtx.lineTo(i + 256, 256);
+        bCtx.stroke();
+      }
+      const backTex = new THREE.CanvasTexture(backCanvas);
+      backTex.colorSpace = THREE.SRGBColorSpace;
+      const backing = new THREE.Mesh(
+        new THREE.PlaneGeometry(posterW, posterH),
+        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.5, metalness: 0.25 })
+      );
+      backing.position.z = 0.042;
+      posterGroup.add(backing);
+
+      // Official RaceX transparent PNG logo mounted centered cleanly inside the poster frame
+      const logoLoader = new THREE.TextureLoader();
+      logoLoader.load("/assets/logo/racex-logo.png", (logoTex) => {
+        logoTex.colorSpace = THREE.SRGBColorSpace;
+        logoTex.anisotropy = 4;
+        const img = logoTex.image;
+        const aspect = img && img.width && img.height ? img.width / img.height : 4.2;
+        const maxW = posterW * 0.86;
+        const maxH = posterH * 0.78;
+        let lw = maxW;
+        let lh = lw / aspect;
+        if (lh > maxH) {
+          lh = maxH;
+          lw = lh * aspect;
+        }
+        const logoMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(lw, lh),
+          new THREE.MeshBasicMaterial({ map: logoTex, transparent: true })
+        );
+        logoMesh.position.z = 0.056;
+        posterGroup.add(logoMesh);
+      });
+
+      // Twin slim black architectural picture-light sconces mounted above the frame
+      [-posterW * 0.26, posterW * 0.26].forEach((sx) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.34), ledHousingMat);
+        arm.position.set(sx, posterH * 0.5 + 0.16, 0.15);
+        posterGroup.add(arm);
+
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.036, 0.06), ledHousingMat);
+        lamp.position.set(sx, posterH * 0.5 + 0.15, 0.32);
+        posterGroup.add(lamp);
+
+        const glow = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.015, 0.03), ledGlowMat);
+        glow.position.set(sx, posterH * 0.5 + 0.128, 0.32);
+        posterGroup.add(glow);
+      });
+
+      platformGroup.add(posterGroup);
+    }
+
+    // Big Mounted LED Cinema Video Wall on the OPPOSITE side concrete wall (+X)
+    // Cycles sequentially through all unique product & service video clips from /assets/videos/
+    let cleanupVideoWall = null;
+    {
+      const SHOWROOM_VIDEO_PLAYLIST = [
+        { src: "/assets/videos/android-systems-bg.mp4", label: "ANDROID SYSTEMS" },
+        { src: "/assets/videos/led-headlight-bg.mp4", label: "LED HEADLIGHT BULBS" },
+        { src: "/assets/videos/led-projectors-bg.mp4", label: "LED PROJECTORS" },
+        { src: "/assets/videos/car-glass-films-bg.mp4", label: "CAR GLASS FILMS" },
+        { src: "/assets/videos/car-speakers-bg.mp4", label: "CAR SPEAKERS" },
+        { src: "/assets/videos/seat-covers-bg.mp4", label: "SEAT COVERS & HEADRESTS" },
+        { src: "/assets/videos/car-mats-bg.mp4", label: "CAR MATS" },
+        { src: "/assets/videos/steering-accessories-bg.mp4", label: "STEERING ACCESSORIES" },
+        { src: "/assets/videos/android-frames-bg.mp4", label: "ANDROID FRAMES" },
+        { src: "/assets/videos/horns-bg.mp4", label: "HORNS & ACCESSORIES" }
+      ];
+
+      const videoWallGroup = new THREE.Group();
+      videoWallGroup.name = "RACEX_GarageVideoWall";
+      videoWallGroup.position.set(wallDist - 0.09, 2.34, 0);
+      videoWallGroup.rotation.y = -Math.PI / 2;
+
+      const screenW = 6.4;
+      const screenH = 2.95;
+
+      // Soft ambient bias glow behind the cinema screen onto the concrete wall
+      const wallHaloCanvas = document.createElement("canvas");
+      wallHaloCanvas.width = 512;
+      wallHaloCanvas.height = 256;
+      const whCtx = wallHaloCanvas.getContext("2d");
+      const whGrad = whCtx.createRadialGradient(256, 128, 70, 256, 128, 256);
+      whGrad.addColorStop(0, "rgba(220, 232, 255, 0.28)");
+      whGrad.addColorStop(0.55, "rgba(204, 156, 45, 0.12)");
+      whGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      whCtx.fillStyle = whGrad;
+      whCtx.fillRect(0, 0, 512, 256);
+      const wallHaloTex = new THREE.CanvasTexture(wallHaloCanvas);
+      wallHaloTex.colorSpace = THREE.SRGBColorSpace;
+      const wallHalo = new THREE.Mesh(
+        new THREE.PlaneGeometry(screenW + 2.8, screenH + 2.0),
+        new THREE.MeshBasicMaterial({ map: wallHaloTex, transparent: true, depthWrite: false })
+      );
+      wallHalo.position.z = -0.06;
+      videoWallGroup.add(wallHalo);
+
+      // Matte obsidian slim aluminum cinema chassis + recessed bezel
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(screenW + 0.34, screenH + 0.34, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.34, metalness: 0.78 })
+      );
+      videoWallGroup.add(chassis);
+
+      // Hairline burnished-gold outer trim matching the opposite RACEX poster
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: 0xd4a437,
+        roughness: 0.26,
+        metalness: 0.90,
+        emissive: 0x70500e,
+        emissiveIntensity: 0.38
+      });
+      [
+        { w: screenW + 0.10, h: 0.032, x: 0, y: screenH * 0.5 + 0.025 },
+        { w: screenW + 0.10, h: 0.032, x: 0, y: -screenH * 0.5 - 0.025 },
+        { w: 0.032, h: screenH + 0.10, x: -screenW * 0.5 - 0.025, y: 0 },
+        { w: 0.032, h: screenH + 0.10, x: screenW * 0.5 + 0.025, y: 0 }
+      ].forEach((b) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, 0.022), trimMat);
+        bar.position.set(b.x, b.y, 0.065);
+        videoWallGroup.add(bar);
+      });
+
+      // Dark backing panel behind video mesh so aspect-letterboxed videos stay clean black
+      const screenBack = new THREE.Mesh(
+        new THREE.PlaneGeometry(screenW, screenH),
+        new THREE.MeshBasicMaterial({ color: 0x050608 })
+      );
+      screenBack.position.z = 0.062;
+      videoWallGroup.add(screenBack);
+
+      // Caption LED strip beneath the big screen showing current product/service & index
+      const capCanvas = document.createElement("canvas");
+      capCanvas.width = 1024;
+      capCanvas.height = 96;
+      const capCtx = capCanvas.getContext("2d");
+      const capTex = new THREE.CanvasTexture(capCanvas);
+      capTex.colorSpace = THREE.SRGBColorSpace;
+      capTex.anisotropy = 4;
+
+      const drawWallCaption = (idx) => {
+        const item = SHOWROOM_VIDEO_PLAYLIST[idx];
+        capCtx.fillStyle = "#0b0d11";
+        capCtx.fillRect(0, 0, 1024, 96);
+        capCtx.fillStyle = "#d4a437";
+        capCtx.fillRect(0, 0, 1024, 3);
+        capCtx.font = "600 22px monospace";
+        capCtx.fillStyle = "#d4a437";
+        capCtx.textBaseline = "middle";
+        capCtx.fillText("NOW PLAYING", 34, 48);
+        capCtx.fillStyle = "rgba(255,255,255,0.28)";
+        capCtx.fillRect(218, 28, 2, 40);
+        capCtx.font = "700 32px sans-serif";
+        capCtx.fillStyle = "#f5f7fb";
+        capCtx.fillText(item.label, 244, 49);
+        const counter = `${String(idx + 1).padStart(2, "0")} / ${String(SHOWROOM_VIDEO_PLAYLIST.length).padStart(2, "0")}`;
+        capCtx.font = "700 26px monospace";
+        capCtx.fillStyle = "#f0be40";
+        const cw = capCtx.measureText(counter).width;
+        capCtx.fillText(counter, 1024 - cw - 34, 49);
+        capTex.needsUpdate = true;
+      };
+
+      const captionBar = new THREE.Mesh(
+        new THREE.PlaneGeometry(screenW + 0.16, 0.56),
+        new THREE.MeshBasicMaterial({ map: capTex, toneMapped: false })
+      );
+      captionBar.position.set(0, -screenH * 0.5 - 0.50, 0.068);
+      videoWallGroup.add(captionBar);
+
+      // HTML5 Video element feeding sharp unlit VideoTexture (no glare/tone-mapping washout)
+      const videoEl = document.createElement("video");
+      videoEl.muted = true;
+      videoEl.defaultMuted = true;
+      videoEl.playsInline = true;
+      videoEl.setAttribute("playsinline", "");
+      videoEl.setAttribute("muted", "");
+      videoEl.crossOrigin = "anonymous";
+      videoEl.preload = "auto";
+      videoEl.loop = false;
+
+      const videoTex = new THREE.VideoTexture(videoEl);
+      videoTex.colorSpace = THREE.SRGBColorSpace;
+      videoTex.minFilter = THREE.LinearFilter;
+      videoTex.magFilter = THREE.LinearFilter;
+      videoTex.wrapS = THREE.ClampToEdgeWrapping;
+      videoTex.wrapT = THREE.ClampToEdgeWrapping;
+      videoTex.generateMipmaps = false;
+      videoTex.anisotropy = 4;
+
+      const videoMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(screenW, screenH),
+        new THREE.MeshBasicMaterial({ map: videoTex, toneMapped: false, color: 0xffffff })
+      );
+      videoMesh.position.z = 0.068;
+      videoWallGroup.add(videoMesh);
+
+      let currentIdx = 0;
+      let wallDisposed = false;
+
+      // Full-screen "object-fit: cover" UV mapping so every video fills 100% edge-to-edge
+      // inside the gold bezel with ZERO black sidebars or shrunken center box.
+      const fitVideoAspect = () => {
+        if (!videoEl.videoWidth || !videoEl.videoHeight) return;
+        const vAspect = videoEl.videoWidth / videoEl.videoHeight;
+        const sAspect = screenW / screenH;
+        videoMesh.scale.set(1, 1, 1);
+        if (vAspect > sAspect) {
+          // Video wider than screen -> trim left/right edges evenly
+          const rx = sAspect / vAspect;
+          videoTex.repeat.set(rx, 1);
+          videoTex.offset.set((1 - rx) * 0.5, 0);
+        } else {
+          // Portrait / taller video -> fill full width & center-crop top/bottom cleanly
+          const ry = vAspect / sAspect;
+          videoTex.repeat.set(1, ry);
+          videoTex.offset.set(0, (1 - ry) * 0.5);
+        }
+        videoTex.needsUpdate = true;
+      };
+
+      const playTrack = (idx) => {
+        if (wallDisposed) return;
+        currentIdx = (idx + SHOWROOM_VIDEO_PLAYLIST.length) % SHOWROOM_VIDEO_PLAYLIST.length;
+        const item = SHOWROOM_VIDEO_PLAYLIST[currentIdx];
+        drawWallCaption(currentIdx);
+        videoEl.src = item.src;
+        videoEl.load();
+        const p = videoEl.play();
+        if (p && typeof p.catch === "function") p.catch(() => { });
+      };
+
+      const onEnded = () => playTrack(currentIdx + 1);
+      const onError = () => {
+        if (!wallDisposed) setTimeout(() => playTrack(currentIdx + 1), 600);
+      };
+      const onLoadedMeta = () => fitVideoAspect();
+      const resumeOnGesture = () => {
+        if (!wallDisposed && videoEl.paused) {
+          const p = videoEl.play();
+          if (p && typeof p.catch === "function") p.catch(() => { });
+        }
+      };
+
+      videoEl.addEventListener("ended", onEnded);
+      videoEl.addEventListener("error", onError);
+      videoEl.addEventListener("loadedmetadata", onLoadedMeta);
+      canvas.addEventListener("pointerdown", resumeOnGesture);
+
+      // Start playlist immediately
+      playTrack(0);
+
+      cleanupVideoWall = () => {
+        wallDisposed = true;
+        videoEl.removeEventListener("ended", onEnded);
+        videoEl.removeEventListener("error", onError);
+        videoEl.removeEventListener("loadedmetadata", onLoadedMeta);
+        canvas.removeEventListener("pointerdown", resumeOnGesture);
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+        videoTex.dispose();
+        capTex.dispose();
+        wallHaloTex.dispose();
+      };
+
+      platformGroup.add(videoWallGroup);
+    }
 
     // -------------------------------------------------------------------------
     // 6. Car Root, Exterior GLB + Genuine 3D Cabin GLB Classification
     // -------------------------------------------------------------------------
     const carRoot = new THREE.Group();
+    carRoot.position.y = TURNTABLE_H;
     scene.add(carRoot);
 
     const glbGroup = new THREE.Group();
@@ -883,6 +1639,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
     const cabinRefs = {
       seatMainMats: [],
       seatStitchMats: [],
+      doorArmrestMats: [],
+      doorCardPainters: [],
       glassMats: [],
       tweeterGoldMats: [],
       crossoverGoldMats: []
@@ -929,23 +1687,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
       }
     }
 
-    // Headlight visual beam cones (subtle volumetric accent)
+    // Headlight cone meshes removed (keep actual glowing LED lenses on the car)
     function buildHeadlightBeams() {
       headlightBeamGroup = new THREE.Group();
-      headlightBeamMat = new THREE.MeshBasicMaterial({
-        color: 0xeef6ff,
-        transparent: true,
-        opacity: 0.09,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide
-      });
-      [-0.68, 0.68].forEach((hx) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.44, 2.1, 18, 1, true), headlightBeamMat);
-        cone.position.set(hx, 0.64, 3.16);
-        cone.rotation.x = -Math.PI / 2 + 0.09;
-        headlightBeamGroup.add(cone);
-      });
+      headlightBeamGroup.visible = false;
+      headlightBeamMat = null;
       carRoot.add(headlightBeamGroup);
     }
     buildHeadlightBeams();
@@ -1005,6 +1751,14 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         mat.metalness = 0.0;
         mat.envMapIntensity = 0.55;
         mat.needsUpdate = true;
+      });
+      cabinRefs.doorArmrestMats.forEach((mat) => {
+        mat.color.set(colObj.hex);
+        mat.roughness = matObj.roughness;
+        mat.needsUpdate = true;
+      });
+      cabinRefs.doorCardPainters.forEach((paint) => {
+        paint(colObj.hex, stitchObj.hex || colObj.hex, matObj.roughness);
       });
       cabinRefs.seatStitchMats.forEach((mat) => {
         mat.color.set(stitchObj.hex || colObj.hex);
@@ -1308,6 +2062,1031 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
       });
 
       glbGroup.add(model);
+
+      // Build sculpted dark cabin floor pan, 7D quilted mats, center tunnel & door sills
+      // so opening the exterior front doors never exposes the bare showroom deck beneath.
+      buildExteriorCabinFloor(centeredBox);
+    }
+
+    function createCarpetFloorTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      // Deep OEM jet-black molded automotive carpet base (matches reference interior)
+      ctx.fillStyle = "#090a0c";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 3200; i++) {
+        const x = (i * 73) % 256;
+        const y = (i * 151) % 256;
+        const v = 11 + (i % 10);
+        ctx.fillStyle = `rgb(${v},${v},${v + 2})`;
+        ctx.fillRect(x, y, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createOemMatTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      // Matte obsidian 3D custom-fit floor tray with subtle sculpted channels & raised lip
+      ctx.fillStyle = "#0e0f12";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "rgba(38, 41, 48, 0.72)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(8, 8, 240, 240);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.lineWidth = 2;
+      for (let y = 38; y < 224; y += 26) {
+        ctx.beginPath();
+        ctx.moveTo(28, y);
+        ctx.lineTo(228, y);
+        ctx.stroke();
+      }
+      // Subtle OEM heel pad block texture
+      ctx.fillStyle = "#121418";
+      ctx.fillRect(58, 148, 140, 62);
+      ctx.strokeStyle = "rgba(60, 64, 72, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 148, 140, 62);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function buildExteriorCabinFloor(carBox) {
+      const existing = glbGroup.getObjectByName("RACEX_CabinFloorPan");
+      if (existing) glbGroup.remove(existing);
+      cabinRefs.doorArmrestMats.length = 0;
+
+      const floorGroup = new THREE.Group();
+      floorGroup.name = "RACEX_CabinFloorPan";
+
+      const carW = carBox.max.x - carBox.min.x;
+      const carL = carBox.max.z - carBox.min.z;
+
+      // Measure closed front door opening so the floor basement sits flush inside the rocker sill
+      let floorY = carBox.min.y + 0.19;
+      let floorWidth = Math.min(carW * 0.74, 1.46);
+      let floorMinZ = -carL * 0.24;
+      let floorMaxZ = carL * 0.26;
+      let doorMaxY = floorY + 0.85;
+      const refDoor = doorState.FL.pivot || doorState.FR.pivot;
+      if (refDoor) {
+        const dBox = new THREE.Box3().setFromObject(refDoor);
+        if (!dBox.isEmpty()) {
+          floorY = Math.max(carBox.min.y + 0.155, Math.min(dBox.min.y + 0.04, carBox.min.y + 0.26));
+          floorMinZ = Math.min(dBox.min.z - 0.68, -carL * 0.22);
+          floorMaxZ = Math.max(dBox.max.z + 0.18, carL * 0.24);
+          doorMaxY = dBox.max.y;
+          const halfSpan = Math.max(Math.abs(dBox.min.x), Math.abs(dBox.max.x));
+          if (halfSpan > 0.55) floorWidth = Math.min(carW * 0.76, halfSpan * 1.90);
+        }
+      }
+
+      const floorLen = Math.max(1.90, floorMaxZ - floorMinZ);
+      const floorCenterZ = (floorMinZ + floorMaxZ) * 0.5;
+      const frontFootZ = floorMaxZ - 0.42;
+
+      const carpetMat = new THREE.MeshStandardMaterial({
+        map: createCarpetFloorTexture(),
+        color: 0xffffff,
+        roughness: 0.96,
+        metalness: 0.02,
+        side: THREE.DoubleSide
+      });
+
+      const oemTrayMat = new THREE.MeshStandardMaterial({
+        map: createOemMatTexture(),
+        color: 0xffffff,
+        roughness: 0.86,
+        metalness: 0.06
+      });
+
+      const sealRubberMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0c0e,
+        roughness: 0.88,
+        metalness: 0.08
+      });
+
+      const sillTrimMat = new THREE.MeshStandardMaterial({
+        color: 0x15171b,
+        roughness: 0.48,
+        metalness: 0.55
+      });
+
+      const seatBaseMat = new THREE.MeshStandardMaterial({
+        color: 0x101114,
+        roughness: 0.72,
+        metalness: 0.22
+      });
+
+      const satinMetalMat = new THREE.MeshStandardMaterial({
+        color: 0x8f959e,
+        roughness: 0.34,
+        metalness: 0.82
+      });
+
+      const seatSel = state.selections["seat-covers"] || {};
+      const seatColObj = SEAT_COLORS.find((c) => c.id === seatSel.colorId) || SEAT_COLORS[2];
+      const armrestMat = new THREE.MeshStandardMaterial({
+        color: seatColObj.hex,
+        roughness: 0.54,
+        metalness: 0.0
+      });
+      cabinRefs.doorArmrestMats.push(armrestMat);
+
+      const markClickable = (mesh) => {
+        mesh.receiveShadow = true;
+        mesh.userData.enterCabinOnClick = true;
+        exteriorInteriorTargets.push(mesh);
+        return mesh;
+      };
+
+      // 1. Solid deep jet-black molded cabin floor pan + undertray seal
+      const pan = markClickable(
+        new THREE.Mesh(new THREE.BoxGeometry(floorWidth, 0.06, floorLen), carpetMat)
+      );
+      pan.position.set(0, floorY - 0.03, floorCenterZ);
+      floorGroup.add(pan);
+
+      // 2. Sculpted center transmission tunnel running between front footwells into console
+      const tunnel = markClickable(
+        new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, floorLen * 0.94), carpetMat)
+      );
+      tunnel.position.set(0, floorY + 0.075, floorCenterZ + 0.04);
+      floorGroup.add(tunnel);
+
+      // Satin-silver console edge trim strips hinting at the reference dashboard side cheeks
+      [-0.145, 0.145].forEach((tx) => {
+        const cheek = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.24, 0.032), satinMetalMat)
+        );
+        cheek.position.set(tx, floorY + 0.26, floorMaxZ - 0.26);
+        cheek.rotation.x = -0.34;
+        floorGroup.add(cheek);
+      });
+
+      // 3. Recessed OEM 3D custom-fit mats, sloped toe-board ramps, door-sill seals & seat bases
+      const footMatW = (floorWidth - 0.34) * 0.45;
+      const footMatL = Math.min(0.64, floorLen * 0.32);
+      const seatZ = floorCenterZ + 0.02;
+      [-1, 1].forEach((side) => {
+        const laneX = side * (0.17 + footMatW * 0.5);
+
+        // Matte black 3D rubber floor mat with slight molded lip
+        const tray = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(footMatW, 0.014, footMatL), oemTrayMat)
+        );
+        tray.position.set(laneX, floorY + 0.008, frontFootZ);
+        floorGroup.add(tray);
+
+        // Sloped front toe-board carpet ramp rising cleanly up beneath the dashboard
+        const ramp = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(footMatW + 0.08, 0.04, 0.42), carpetMat)
+        );
+        ramp.position.set(laneX, floorY + 0.105, floorMaxZ - 0.12);
+        ramp.rotation.x = -0.58;
+        floorGroup.add(ramp);
+
+        // Outer raised door-sill rocker lip + weatherstrip rubber seal
+        const sillX = side * (floorWidth * 0.5 - 0.035);
+        const sillStep = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.036, floorLen * 0.88), sillTrimMat)
+        );
+        sillStep.position.set(sillX, floorY + 0.018, floorCenterZ);
+        floorGroup.add(sillStep);
+
+        const weatherStrip = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.026, floorLen * 0.84), sealRubberMat)
+        );
+        weatherStrip.position.set(sillX - side * 0.036, floorY + 0.038, floorCenterZ);
+        floorGroup.add(weatherStrip);
+
+        // Lower A-pillar & B-pillar inner kick panels closing the vertical edges of the doorway
+        const kickH = Math.min(0.46, Math.max(0.32, (doorMaxY - floorY) * 0.42));
+        const aKick = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.055, kickH, 0.22), sealRubberMat)
+        );
+        aKick.position.set(sillX - side * 0.01, floorY + kickH * 0.5, floorMaxZ - 0.14);
+        floorGroup.add(aKick);
+
+        const bKick = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.055, kickH * 0.9, 0.12), sealRubberMat)
+        );
+        bKick.position.set(sillX - side * 0.01, floorY + kickH * 0.45, floorCenterZ - 0.34);
+        floorGroup.add(bKick);
+
+        // Solid dark front seat pedestal base, twin rails & outer power-seat valance
+        const seatPlinth = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.15, 0.44), seatBaseMat)
+        );
+        seatPlinth.position.set(laneX, floorY + 0.075, seatZ);
+        floorGroup.add(seatPlinth);
+
+        [-0.17, 0.17].forEach((rOff) => {
+          const rail = markClickable(
+            new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.028, 0.56), sillTrimMat)
+          );
+          rail.position.set(laneX + rOff, floorY + 0.014, seatZ + 0.02);
+          floorGroup.add(rail);
+        });
+
+        // Subtle power-seat switch toggles on the outer cushion valance (matches reference photo)
+        [-0.08, -0.02, 0.05].forEach((sz, idx) => {
+          const sw = markClickable(
+            new THREE.Mesh(new THREE.BoxGeometry(0.012, idx === 0 ? 0.026 : 0.016, 0.032), satinMetalMat)
+          );
+          sw.position.set(laneX + side * 0.236, floorY + 0.135, seatZ + sz + 0.05);
+          floorGroup.add(sw);
+        });
+      });
+
+      // Driver-side brake, accelerator & dead pedal footrest hint (left side in LHD / right in RHD)
+      const pedalX = -0.36;
+      [
+        { dx: -0.08, w: 0.085, h: 0.065 },
+        { dx: 0.04, w: 0.055, h: 0.11 }
+      ].forEach((p) => {
+        const pedal = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, 0.016), satinMetalMat)
+        );
+        pedal.position.set(pedalX + p.dx, floorY + 0.15, floorMaxZ - 0.14);
+        pedal.rotation.x = -0.58;
+        floorGroup.add(pedal);
+      });
+
+      // 4. Full-height front firewall bulkhead, upper cowl apron, A-pillar side cheeks & under-dash baffle
+      //    Strictly tucked INSIDE the cabin body AND hidden automatically whenever both front doors
+      //    are closed — so the exterior car always stays 100% clean, plain, and factory-normal.
+      const firewallGroup = new THREE.Group();
+      firewallGroup.name = "RACEX_FirewallSeal";
+      firewallGroup.visible = false;
+
+      const firewallMat = new THREE.MeshStandardMaterial({
+        color: 0x0c0d10,
+        roughness: 0.94,
+        metalness: 0.04,
+        side: THREE.DoubleSide
+      });
+
+      const firewallH = Math.min(0.68, Math.max(0.56, (doorMaxY - floorY) * 0.58));
+      const firewallW = floorWidth * 0.92;
+      const firewallZ = floorMaxZ - 0.10;
+
+      // Full-height front firewall strictly inside the fenders & below hood line
+      const firewall = markClickable(
+        new THREE.Mesh(new THREE.BoxGeometry(firewallW, firewallH, 0.06), firewallMat)
+      );
+      firewall.position.set(0, floorY + firewallH * 0.5 - 0.01, firewallZ);
+      firewallGroup.add(firewall);
+
+      // Sloped upper cowl shelf tucked cleanly under the dashboard top edge
+      const cowlApron = markClickable(
+        new THREE.Mesh(new THREE.BoxGeometry(firewallW * 0.96, 0.04, 0.36), firewallMat)
+      );
+      cowlApron.position.set(0, floorY + firewallH - 0.06, firewallZ - 0.16);
+      cowlApron.rotation.x = 0.12;
+      firewallGroup.add(cowlApron);
+
+      // Solid under-dash footwell baffle closing the gap beneath steering column & glovebox
+      const underDashBaffle = markClickable(
+        new THREE.Mesh(new THREE.BoxGeometry(firewallW * 0.94, 0.05, 0.38), firewallMat)
+      );
+      underDashBaffle.position.set(0, floorY + firewallH * 0.56, firewallZ - 0.18);
+      underDashBaffle.rotation.x = -0.16;
+      firewallGroup.add(underDashBaffle);
+
+      // Left & right inner A-pillar / dash side cheeks strictly inside the door jamb
+      [-1, 1].forEach((side) => {
+        const cheek = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.10, firewallH * 0.90, 0.38), firewallMat)
+        );
+        cheek.position.set(side * (floorWidth * 0.43), floorY + firewallH * 0.44, firewallZ - 0.18);
+        firewallGroup.add(cheek);
+
+        const endCap = markClickable(
+          new THREE.Mesh(new THREE.BoxGeometry(0.04, firewallH * 0.48, 0.28), sealRubberMat)
+        );
+        endCap.position.set(side * (floorWidth * 0.44), floorY + firewallH * 0.62, firewallZ - 0.24);
+        firewallGroup.add(endCap);
+      });
+
+      floorGroup.add(firewallGroup);
+
+      const rearWall = markClickable(
+        new THREE.Mesh(new THREE.BoxGeometry(floorWidth * 0.92, 0.26, 0.05), carpetMat)
+      );
+      rearWall.position.set(0, floorY + 0.13, floorMinZ + 0.04);
+      floorGroup.add(rearWall);
+
+      glbGroup.add(floorGroup);
+
+      // 5. Replace plain dark InnerCard texture on FL & FR doors with a bespoke
+      //    high-resolution PBR luxury door panel (inspired by reference image 1,
+      //    upgraded with diamond quilting, brushed gold accent strip, piano-black
+      //    grab handle, chrome latch, window switches & metallic speaker grille).
+      buildPremiumDoorCards();
+    }
+
+    function roundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawPremiumDoorPanelCanvas(ctx, bumpCtx, W, H, leatherHex, stitchHex) {
+      const shadeHex = (hex, amt) => {
+        const n = parseInt(String(hex || "#94562e").replace("#", ""), 16);
+        const r = Math.min(255, Math.max(0, ((n >> 16) & 255) + amt));
+        const g = Math.min(255, Math.max(0, ((n >> 8) & 255) + amt));
+        const b = Math.min(255, Math.max(0, (n & 255) + amt));
+        return `rgb(${r},${g},${b})`;
+      };
+
+      // --- 1. Obsidian Soft-Touch Base Shell + Pebbled Leatherette Grain ---
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#1c1e23");
+      bgGrad.addColorStop(0.16, "#14161a");
+      bgGrad.addColorStop(0.65, "#111317");
+      bgGrad.addColorStop(1, "#0b0c0f");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      bumpCtx.fillStyle = "#505050";
+      bumpCtx.fillRect(0, 0, W, H);
+
+      // Soft-touch upper shoulder bolster sheen (near beltline)
+      const topSheen = ctx.createLinearGradient(0, 0, 0, H * 0.19);
+      topSheen.addColorStop(0, "rgba(255,255,255,0.08)");
+      topSheen.addColorStop(0.45, "rgba(255,255,255,0.025)");
+      topSheen.addColorStop(1, "rgba(0,0,0,0.35)");
+      ctx.fillStyle = topSheen;
+      ctx.fillRect(0, 0, W, H * 0.19);
+
+      // Fine leatherette micro-grain across entire panel
+      for (let i = 0; i < 6500; i++) {
+        const gx = (i * 137) % W;
+        const gy = (i * 251) % H;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.022)" : "rgba(0,0,0,0.045)";
+        ctx.fillRect(gx, gy, 2, 2);
+      }
+
+      // --- 2. Sculpted Two-Tone Luxury Leather Insert Panel ---
+      // Coordinates: x=0 rear latch side -> x=W front hinge/mirror side
+      const drawInsertPath = (target) => {
+        target.beginPath();
+        target.moveTo(W * 0.08, H * 0.24);
+        target.quadraticCurveTo(W * 0.36, H * 0.19, W * 0.66, H * 0.22);
+        target.quadraticCurveTo(W * 0.72, H * 0.225, W * 0.73, H * 0.30);
+        target.quadraticCurveTo(W * 0.72, H * 0.45, W * 0.59, H * 0.535);
+        target.quadraticCurveTo(W * 0.36, H * 0.565, W * 0.10, H * 0.51);
+        target.quadraticCurveTo(W * 0.055, H * 0.49, W * 0.055, H * 0.38);
+        target.quadraticCurveTo(W * 0.055, H * 0.26, W * 0.08, H * 0.24);
+        target.closePath();
+      };
+
+      // Outer recessed seam shadow
+      ctx.save();
+      drawInsertPath(ctx);
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = "rgba(0,0,0,0.72)";
+      ctx.stroke();
+
+      // Leather cushion gradient (3D pillowed contour)
+      const insGrad = ctx.createLinearGradient(0, H * 0.20, 0, H * 0.56);
+      insGrad.addColorStop(0, shadeHex(leatherHex, 26));
+      insGrad.addColorStop(0.38, leatherHex);
+      insGrad.addColorStop(0.56, shadeHex(leatherHex, -20));
+      insGrad.addColorStop(0.68, shadeHex(leatherHex, 22));
+      insGrad.addColorStop(1, shadeHex(leatherHex, -34));
+      ctx.fillStyle = insGrad;
+      ctx.fill();
+
+      // Clip inside leather insert for diamond quilting & horizontal armrest crease
+      ctx.clip();
+      ctx.strokeStyle = "rgba(0,0,0,0.18)";
+      ctx.lineWidth = 2;
+      const qStep = 44;
+      for (let i = -H; i < W + H; i += qStep) {
+        ctx.beginPath();
+        ctx.moveTo(i, H * 0.16);
+        ctx.lineTo(i + H * 0.42, H * 0.60);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(i + H * 0.42, H * 0.16);
+        ctx.lineTo(i, H * 0.60);
+        ctx.stroke();
+      }
+      // Subtle diamond stitching highlights
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = "rgba(255,244,218,0.16)";
+      ctx.lineWidth = 1.4;
+      for (let i = -H; i < W + H; i += qStep) {
+        ctx.beginPath();
+        ctx.moveTo(i + 1, H * 0.16);
+        ctx.lineTo(i + 1 + H * 0.42, H * 0.60);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Soft pillowed armrest horizontal shadow crease
+      const armCrease = ctx.createLinearGradient(0, H * 0.39, 0, H * 0.47);
+      armCrease.addColorStop(0, "rgba(0,0,0,0.0)");
+      armCrease.addColorStop(0.42, "rgba(0,0,0,0.34)");
+      armCrease.addColorStop(0.60, "rgba(255,255,255,0.16)");
+      armCrease.addColorStop(1, "rgba(0,0,0,0.0)");
+      ctx.fillStyle = armCrease;
+      ctx.fillRect(0, H * 0.39, W, H * 0.08);
+      ctx.restore();
+
+      // Double-stitch luxury border around the leather insert
+      ctx.save();
+      drawInsertPath(ctx);
+      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = stitchHex || "#e6c373";
+      ctx.globalAlpha = 0.72;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Raise insert height in bump map
+      bumpCtx.save();
+      drawInsertPath(bumpCtx);
+      bumpCtx.fillStyle = "#b8b8b8";
+      bumpCtx.fill();
+      bumpCtx.lineWidth = 10;
+      bumpCtx.strokeStyle = "#202020";
+      bumpCtx.stroke();
+      bumpCtx.restore();
+
+      // --- 3. Brushed Champagne-Gold Accent & Ambient Light Strip (Upper Seam) ---
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(W * 0.085, H * 0.228);
+      ctx.quadraticCurveTo(W * 0.37, H * 0.178, W * 0.675, H * 0.212);
+      const trimGrad = ctx.createLinearGradient(W * 0.08, 0, W * 0.68, 0);
+      trimGrad.addColorStop(0, "#755516");
+      trimGrad.addColorStop(0.32, "#e0b64e");
+      trimGrad.addColorStop(0.65, "#f7d46c");
+      trimGrad.addColorStop(1, "#8c671d");
+      ctx.strokeStyle = trimGrad;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      // Faint warm ambient glow right underneath the brushed strip
+      ctx.strokeStyle = "rgba(251,193,49,0.22)";
+      ctx.lineWidth = 14;
+      ctx.stroke();
+      ctx.restore();
+
+      // --- 4. Recessed Door Handle Pocket & Brushed Chrome Lever ---
+      ctx.save();
+      roundedRectPath(ctx, W * 0.43, H * 0.275, W * 0.155, H * 0.082, 18);
+      ctx.fillStyle = "#0a0b0e";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#2a2d35";
+      ctx.stroke();
+
+      // Inner deep recess shadow
+      roundedRectPath(ctx, W * 0.445, H * 0.289, W * 0.125, H * 0.054, 12);
+      ctx.fillStyle = "#050608";
+      ctx.fill();
+
+      // Satin-chrome release lever inside pocket
+      const levGrad = ctx.createLinearGradient(0, H * 0.296, 0, H * 0.336);
+      levGrad.addColorStop(0, "#d7dce4");
+      levGrad.addColorStop(0.5, "#8f96a2");
+      levGrad.addColorStop(1, "#4c515c");
+      roundedRectPath(ctx, W * 0.452, H * 0.298, W * 0.098, H * 0.036, 9);
+      ctx.fillStyle = levGrad;
+      ctx.fill();
+
+      // Lock indicator dot
+      ctx.fillStyle = "#c99a2e";
+      ctx.beginPath();
+      ctx.arc(W * 0.562, H * 0.316, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      bumpCtx.save();
+      roundedRectPath(bumpCtx, W * 0.43, H * 0.275, W * 0.155, H * 0.082, 18);
+      bumpCtx.fillStyle = "#121212";
+      bumpCtx.fill();
+      bumpCtx.restore();
+
+      // --- 5. Recessed Window Switch Pod (Armrest Shelf) ---
+      ctx.save();
+      roundedRectPath(ctx, W * 0.34, H * 0.415, W * 0.175, H * 0.044, 10);
+      ctx.fillStyle = "#0d0f13";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#525864";
+      ctx.stroke();
+
+      // 4 crisp window rocker switches with subtle warm-gold backlit slits
+      for (let s = 0; s < 4; s++) {
+        const sx = W * (0.358 + s * 0.036);
+        roundedRectPath(ctx, sx, H * 0.424, W * 0.025, H * 0.025, 4);
+        ctx.fillStyle = "#1c1f26";
+        ctx.fill();
+        ctx.fillStyle = "rgba(240,196,88,0.8)";
+        ctx.fillRect(sx + 5, H * 0.433, W * 0.025 - 10, 2.5);
+      }
+      ctx.restore();
+
+      // --- 6. Sculpted Piano-Black Diagonal Grab Handle (Iconic Ref Image 1 Curve) ---
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.46, H * 0.56);
+      ctx.quadraticCurveTo(W * 0.57, H * 0.545, W * 0.615, H * 0.455);
+      ctx.lineTo(W * 0.70, H * 0.285);
+      // Soft drop shadow on door card
+      ctx.strokeStyle = "rgba(0,0,0,0.65)";
+      ctx.lineWidth = 42;
+      ctx.stroke();
+      // Gloss piano-black grip body
+      ctx.strokeStyle = "#121419";
+      ctx.lineWidth = 30;
+      ctx.stroke();
+      // Satin gunmetal highlight spine
+      ctx.strokeStyle = "rgba(215,220,232,0.28)";
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      // Hairline brushed gold edge reflection
+      ctx.strokeStyle = "rgba(218,176,72,0.34)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      bumpCtx.save();
+      bumpCtx.lineCap = "round";
+      bumpCtx.beginPath();
+      bumpCtx.moveTo(W * 0.46, H * 0.56);
+      bumpCtx.quadraticCurveTo(W * 0.57, H * 0.545, W * 0.615, H * 0.455);
+      bumpCtx.lineTo(W * 0.70, H * 0.285);
+      bumpCtx.strokeStyle = "#f0f0f0";
+      bumpCtx.lineWidth = 30;
+      bumpCtx.stroke();
+      bumpCtx.restore();
+
+      // --- 7. Lower Recessed Map & Bottle Pocket ---
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(W * 0.14, H * 0.63);
+      ctx.lineTo(W * 0.57, H * 0.60);
+      ctx.quadraticCurveTo(W * 0.66, H * 0.60, W * 0.67, H * 0.74);
+      ctx.lineTo(W * 0.66, H * 0.80);
+      ctx.lineTo(W * 0.17, H * 0.81);
+      ctx.quadraticCurveTo(W * 0.12, H * 0.78, W * 0.14, H * 0.63);
+      ctx.closePath();
+      const pktGrad = ctx.createLinearGradient(0, H * 0.60, 0, H * 0.82);
+      pktGrad.addColorStop(0, "#050608");
+      pktGrad.addColorStop(0.65, "#0d0f13");
+      pktGrad.addColorStop(1, "#181a20");
+      ctx.fillStyle = pktGrad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#22252c";
+      ctx.stroke();
+      ctx.restore();
+
+      // --- 8. Premium Lower-Front Honeycomb Speaker Grille + Gold Acoustic Ring ---
+      const spkX = W * 0.80;
+      const spkY = H * 0.695;
+      const spkR = H * 0.135;
+      ctx.save();
+      // Speaker bezel housing
+      const bezelGrad = ctx.createRadialGradient(spkX - 10, spkY - 10, spkR * 0.3, spkX, spkY, spkR * 1.18);
+      bezelGrad.addColorStop(0, "#1c1f26");
+      bezelGrad.addColorStop(0.84, "#0d0e11");
+      bezelGrad.addColorStop(1, "#2a2e37");
+      ctx.fillStyle = bezelGrad;
+      ctx.beginPath();
+      ctx.arc(spkX, spkY, spkR * 1.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle inner woofer cone shadow
+      ctx.fillStyle = "#08090b";
+      ctx.beginPath();
+      ctx.arc(spkX, spkY, spkR * 0.94, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp honeycomb perforation matrix clipped to grille circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(spkX, spkY, spkR * 0.92, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = "#030405";
+      for (let py = spkY - spkR; py < spkY + spkR; py += 9) {
+        const rowShift = Math.floor(py / 9) % 2 === 0 ? 0 : 4.5;
+        for (let px = spkX - spkR; px < spkX + spkR; px += 9) {
+          ctx.beginPath();
+          ctx.arc(px + rowShift, py, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Brushed champagne-gold trim ring around woofer
+      ctx.strokeStyle = "rgba(204,156,45,0.72)";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(spkX, spkY, spkR * 0.96, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Subtle center acoustic emblem dot
+      ctx.fillStyle = "#d4af37";
+      ctx.beginPath();
+      ctx.arc(spkX, spkY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- 9. Upper-Front Tweeter Pod (Near Mirror Sail) ---
+      const twX = W * 0.875;
+      const twY = H * 0.145;
+      const twR = H * 0.052;
+      ctx.save();
+      ctx.fillStyle = "#0b0c0f";
+      ctx.beginPath();
+      ctx.arc(twX, twY, twR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(204,156,45,0.68)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = "#2b2f38";
+      for (let a = 0; a < 10; a++) {
+        const ang = (a / 10) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(twX + Math.cos(ang) * twR * 0.48, twY + Math.sin(ang) * twR * 0.48, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // --- 10. Lower Kick Guard Edge ---
+      const botGrad = ctx.createLinearGradient(0, H * 0.84, 0, H);
+      botGrad.addColorStop(0, "rgba(0,0,0,0.0)");
+      botGrad.addColorStop(1, "rgba(0,0,0,0.55)");
+      ctx.fillStyle = botGrad;
+      ctx.fillRect(0, H * 0.84, W, H * 0.16);
+    }
+
+    function buildPremiumDoorCards() {
+      cabinRefs.doorCardPainters.length = 0;
+      const seatSel = state.selections["seat-covers"] || {};
+      const seatColObj = SEAT_COLORS.find((c) => c.id === seatSel.colorId) || SEAT_COLORS[2];
+      const stitchObj = SEAT_STITCHINGS.find((s) => s.id === seatSel.stitchingId) || SEAT_STITCHINGS[0];
+      const initialLeather = seatColObj.hex || "#94562e";
+      const initialStitch = stitchObj.hex || "#e6c373";
+
+      ["FL", "FR"].forEach((side) => {
+        const ds = doorState[side];
+        if (!ds || !ds.pivot) return;
+        const oldPad = ds.pivot.getObjectByName("RACEX_DoorArmrest_" + side);
+        if (oldPad) ds.pivot.remove(oldPad);
+
+        // Locate the actual curved InnerCard mesh inside the door pivot
+        const innerMeshes = [];
+        ds.pivot.traverse((obj) => {
+          if (obj.isMesh && obj.name && obj.name.includes("InnerCard")) {
+            innerMeshes.push(obj);
+          }
+        });
+        if (!innerMeshes.length) return;
+
+        // Shared offscreen canvases for this door card (live-updated on seat colour change)
+        const W = 1024;
+        const H = 640;
+        const colorCanvas = document.createElement("canvas");
+        colorCanvas.width = W;
+        colorCanvas.height = H;
+        const colorCtx = colorCanvas.getContext("2d");
+
+        const bumpCanvas = document.createElement("canvas");
+        bumpCanvas.width = W;
+        bumpCanvas.height = H;
+        const bumpCtx = bumpCanvas.getContext("2d");
+
+        drawPremiumDoorPanelCanvas(colorCtx, bumpCtx, W, H, initialLeather, initialStitch);
+
+        const colorTex = new THREE.CanvasTexture(colorCanvas);
+        colorTex.colorSpace = THREE.SRGBColorSpace;
+        colorTex.anisotropy = 4;
+
+        const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+
+        const cardMat = new THREE.MeshStandardMaterial({
+          map: colorTex,
+          bumpMap: bumpTex,
+          bumpScale: 0.018,
+          roughness: 0.56,
+          metalness: 0.14,
+          side: THREE.DoubleSide
+        });
+
+        // Project planar UVs in closed-door world space (Z: rear->front, Y: bottom->top)
+        // so the panel orientation is ALWAYS upright & front-aligned regardless of GLB node rotation.
+        ds.pivot.updateMatrixWorld(true);
+        const _vWorld = new THREE.Vector3();
+        innerMeshes.forEach((mesh) => {
+          const geo = mesh.geometry.clone();
+          const posAttr = geo.attributes.position;
+          let minZ = Infinity, maxZ = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (let i = 0; i < posAttr.count; i++) {
+            _vWorld.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+            if (_vWorld.z < minZ) minZ = _vWorld.z;
+            if (_vWorld.z > maxZ) maxZ = _vWorld.z;
+            if (_vWorld.y < minY) minY = _vWorld.y;
+            if (_vWorld.y > maxY) maxY = _vWorld.y;
+          }
+          const spanZ = Math.max(0.001, maxZ - minZ);
+          const spanY = Math.max(0.001, maxY - minY);
+          const uvs = new Float32Array(posAttr.count * 2);
+          for (let i = 0; i < posAttr.count; i++) {
+            _vWorld.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+            uvs[i * 2] = (_vWorld.z - minZ) / spanZ;
+            uvs[i * 2 + 1] = (_vWorld.y - minY) / spanY;
+          }
+          geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+          mesh.geometry = geo;
+          mesh.material = cardMat;
+          mesh.receiveShadow = true;
+          mesh.castShadow = false;
+        });
+
+        cabinRefs.doorCardPainters.push((leatherHex, stitchHex, roughness) => {
+          drawPremiumDoorPanelCanvas(colorCtx, bumpCtx, W, H, leatherHex, stitchHex);
+          colorTex.needsUpdate = true;
+          bumpTex.needsUpdate = true;
+          if (typeof roughness === "number") {
+            cardMat.roughness = Math.max(0.42, Math.min(0.86, roughness));
+            cardMat.needsUpdate = true;
+          }
+        });
+
+        // Remove any previous 3D door-card hardware group before rebuilding
+        const oldHw = ds.pivot.getObjectByName("RACEX_DoorHardware3D_" + side);
+        if (oldHw) ds.pivot.remove(oldHw);
+
+        // Build vertex cache in closed-door world space so every 3D part hugs the exact curve
+        const worldVerts = [];
+        let cMinZ = Infinity, cMaxZ = -Infinity, cMinY = Infinity, cMaxY = -Infinity;
+        let cMinX = Infinity, cMaxX = -Infinity;
+        innerMeshes.forEach((mesh) => {
+          const posAttr = mesh.geometry.attributes.position;
+          for (let i = 0; i < posAttr.count; i++) {
+            _vWorld.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+            worldVerts.push({ x: _vWorld.x, y: _vWorld.y, z: _vWorld.z });
+            if (_vWorld.x < cMinX) cMinX = _vWorld.x;
+            if (_vWorld.x > cMaxX) cMaxX = _vWorld.x;
+            if (_vWorld.y < cMinY) cMinY = _vWorld.y;
+            if (_vWorld.y > cMaxY) cMaxY = _vWorld.y;
+            if (_vWorld.z < cMinZ) cMinZ = _vWorld.z;
+            if (_vWorld.z > cMaxZ) cMaxZ = _vWorld.z;
+          }
+        });
+        const cSpanZ = Math.max(0.001, cMaxZ - cMinZ);
+        const cSpanY = Math.max(0.001, cMaxY - cMinY);
+        const cMidX = (cMinX + cMaxX) * 0.5;
+        // Toward vehicle centerline (x = 0)
+        const inwardSign = cMidX >= 0 ? -1 : 1;
+
+        const sampleFaceX = (tz, ty) => {
+          let bestDist = Infinity;
+          let sumX = 0;
+          let cnt = 0;
+          const r2 = 0.0085; // ~9.2 cm sampling radius
+          for (let i = 0; i < worldVerts.length; i++) {
+            const p = worldVerts[i];
+            const dz = p.z - tz;
+            const dy = p.y - ty;
+            const d2 = dz * dz + dy * dy;
+            if (d2 < r2) {
+              sumX += p.x;
+              cnt++;
+            }
+            if (d2 < bestDist) bestDist = d2;
+          }
+          if (cnt > 0) return sumX / cnt;
+          for (let i = 0; i < worldVerts.length; i++) {
+            const p = worldVerts[i];
+            const d2 = (p.z - tz) ** 2 + (p.y - ty) ** 2;
+            if (d2 === bestDist) return p.x;
+          }
+          return cMidX;
+        };
+
+        // Note: canvas V=0 is bottom (y=cMinY), canvas Y=0 is top (y=cMaxY), so pass uvY = 1 - canvasY/H
+        const doorPt = (u, vFromTop, depthOut) => {
+          const tz = cMinZ + u * cSpanZ;
+          const ty = cMinY + (1 - vFromTop) * cSpanY;
+          const fx = sampleFaceX(tz, ty);
+          return ds.pivot.worldToLocal(new THREE.Vector3(fx + inwardSign * depthOut, ty, tz));
+        };
+
+        const hwGroup = new THREE.Group();
+        hwGroup.name = "RACEX_DoorHardware3D_" + side;
+        // Hidden whenever this door is closed so zero inner hardware ever bleeds through the outer door skin
+        hwGroup.visible = false;
+
+        const matLeather3D = new THREE.MeshStandardMaterial({
+          color: initialLeather,
+          roughness: 0.52,
+          metalness: 0.04
+        });
+        const matPianoBlack = new THREE.MeshStandardMaterial({
+          color: 0x0d0f13,
+          roughness: 0.14,
+          metalness: 0.45
+        });
+        const matSoftBlack = new THREE.MeshStandardMaterial({
+          color: 0x16181d,
+          roughness: 0.72,
+          metalness: 0.12
+        });
+        const matChrome = new THREE.MeshStandardMaterial({
+          color: 0xd9dee6,
+          roughness: 0.22,
+          metalness: 0.92
+        });
+        const matGoldTrim = new THREE.MeshStandardMaterial({
+          color: 0xd4a437,
+          roughness: 0.24,
+          metalness: 0.90,
+          emissive: 0x6c4809,
+          emissiveIntensity: 0.35
+        });
+        const matGoldLed = new THREE.MeshStandardMaterial({
+          color: 0xfbc131,
+          emissive: 0xfbc131,
+          emissiveIntensity: 1.4,
+          roughness: 0.2
+        });
+
+        // 1. TRUE 3D Brushed Champagne-Gold Ambient Trim Bar along upper shoulder seam
+        const ambientPts = [];
+        for (let k = 0; k <= 10; k++) {
+          const t = k / 10;
+          const u = 0.09 + t * 0.58;
+          const v = 0.228 - Math.sin(t * Math.PI) * 0.032;
+          ambientPts.push(doorPt(u, v, 0.008));
+        }
+        const ambientCurve = new THREE.CatmullRomCurve3(ambientPts);
+        hwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(ambientCurve, 28, 0.0042, 8, false), matGoldTrim));
+
+        // 2. TRUE 3D Sculpted Leather Armrest Cushion (smooth rounded 3D bolster shelf)
+        const armPts = [];
+        for (let k = 0; k <= 8; k++) {
+          const t = k / 8;
+          const u = 0.11 + t * 0.48;
+          const v = 0.468 + Math.sin(t * Math.PI) * 0.006;
+          armPts.push(doorPt(u, v, 0.022));
+        }
+        const armCurve = new THREE.CatmullRomCurve3(armPts);
+        const armTube = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 24, 0.026, 12, false), matLeather3D);
+        hwGroup.add(armTube);
+
+        // Flat top shelf cap on armrest holding the 3D power-window switch pod
+        const swCenter = doorPt(0.415, 0.436, 0.028);
+        const swBezel = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.014, 0.165), matPianoBlack);
+        swBezel.position.copy(swCenter);
+        hwGroup.add(swBezel);
+
+        const swRim = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.004, 0.169), matChrome);
+        swRim.position.copy(doorPt(0.415, 0.443, 0.028));
+        hwGroup.add(swRim);
+
+        // 4 Raised Individual 3D Window Rocker Switches with warm-gold micro-LED bars
+        for (let s = 0; s < 4; s++) {
+          const su = 0.365 + s * 0.033;
+          const btn = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.010, 0.024), matSoftBlack);
+          btn.position.copy(doorPt(su, 0.427, 0.034));
+          hwGroup.add(btn);
+
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.0025, 0.008), matGoldLed);
+          led.position.copy(doorPt(su, 0.422, 0.041));
+          hwGroup.add(led);
+        }
+
+        // 3. TRUE 3D Piano-Black Diagonal Sculpted Grab Handle (sweeps inward with real parallax!)
+        const grabCurve = new THREE.CatmullRomCurve3([
+          doorPt(0.46, 0.562, 0.004),
+          doorPt(0.555, 0.535, 0.038),
+          doorPt(0.618, 0.448, 0.042),
+          doorPt(0.688, 0.305, 0.016),
+          doorPt(0.702, 0.285, 0.004)
+        ]);
+        hwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(grabCurve, 28, 0.017, 12, false), matPianoBlack));
+        // Brushed chrome highlight spine running along the inner grip edge
+        const spineCurve = new THREE.CatmullRomCurve3([
+          doorPt(0.495, 0.552, 0.026),
+          doorPt(0.565, 0.520, 0.054),
+          doorPt(0.625, 0.435, 0.056),
+          doorPt(0.680, 0.320, 0.032)
+        ]);
+        hwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 22, 0.0038, 8, false), matChrome));
+
+        // 4. TRUE 3D Recessed Door-Handle Bezel + Pullable Satin-Chrome Release Lever
+        const hCenter = doorPt(0.506, 0.316, 0.006);
+        const hBezel = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.052, 0.148), matPianoBlack);
+        hBezel.position.copy(hCenter);
+        hwGroup.add(hBezel);
+
+        const hFrame = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.056, 0.154), matSoftBlack);
+        hFrame.position.copy(doorPt(0.506, 0.316, 0.002));
+        hwGroup.add(hFrame);
+
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.024, 0.092), matChrome);
+        lever.position.copy(doorPt(0.496, 0.316, 0.017));
+        lever.rotation.y = inwardSign * 0.09;
+        hwGroup.add(lever);
+
+        const lockPin = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.010, 12), matGoldTrim);
+        lockPin.rotation.z = Math.PI / 2;
+        lockPin.position.copy(doorPt(0.560, 0.316, 0.014));
+        hwGroup.add(lockPin);
+
+        // 5. TRUE 3D Lower Map Pocket Outer Sculpted Lip
+        const pktPts = [
+          doorPt(0.14, 0.65, 0.005),
+          doorPt(0.24, 0.635, 0.028),
+          doorPt(0.48, 0.618, 0.032),
+          doorPt(0.62, 0.625, 0.022),
+          doorPt(0.665, 0.72, 0.008)
+        ];
+        hwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pktPts), 24, 0.011, 10, false), matSoftBlack));
+        // Subtle lower-pocket bottom cradle ridge
+        const pktBot = new THREE.CatmullRomCurve3([
+          doorPt(0.155, 0.79, 0.006),
+          doorPt(0.39, 0.795, 0.022),
+          doorPt(0.645, 0.785, 0.006)
+        ]);
+        hwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(pktBot, 16, 0.008, 8, false), matSoftBlack));
+
+        // 6. TRUE 3D Lower-Front Acoustic Speaker Pod (Bezel Ring + Inner Cone + Gold Center Cap)
+        const spkPos = doorPt(0.80, 0.695, 0.009);
+        const spkRadius = Math.max(0.068, Math.min(0.095, cSpanY * 0.132));
+        const spkOuter = new THREE.Mesh(new THREE.TorusGeometry(spkRadius, 0.009, 12, 36), matPianoBlack);
+        spkOuter.rotation.y = Math.PI / 2;
+        spkOuter.position.copy(spkPos);
+        hwGroup.add(spkOuter);
+
+        const spkGoldRing = new THREE.Mesh(new THREE.TorusGeometry(spkRadius * 0.90, 0.0032, 10, 36), matGoldTrim);
+        spkGoldRing.rotation.y = Math.PI / 2;
+        spkGoldRing.position.copy(doorPt(0.80, 0.695, 0.015));
+        hwGroup.add(spkGoldRing);
+
+        const spkCap = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 12), matGoldTrim);
+        spkCap.scale.set(0.45, 1, 1);
+        spkCap.position.copy(doorPt(0.80, 0.695, 0.010));
+        hwGroup.add(spkCap);
+
+        // 7. TRUE 3D Upper-Front Tweeter Pod Bezel (Near Mirror Sail)
+        const twRadius = Math.max(0.024, Math.min(0.036, cSpanY * 0.050));
+        const twOuter = new THREE.Mesh(new THREE.TorusGeometry(twRadius, 0.0055, 10, 24), matPianoBlack);
+        twOuter.rotation.y = Math.PI / 2;
+        twOuter.position.copy(doorPt(0.875, 0.145, 0.006));
+        hwGroup.add(twOuter);
+
+        const twGold = new THREE.Mesh(new THREE.TorusGeometry(twRadius * 0.85, 0.0022, 8, 24), matGoldTrim);
+        twGold.rotation.y = Math.PI / 2;
+        twGold.position.copy(doorPt(0.875, 0.145, 0.010));
+        hwGroup.add(twGold);
+
+        // Allow clicking the 3D door-card hardware to inspect cabin seamlessly
+        hwGroup.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+
+        ds.pivot.add(hwGroup);
+
+        // Keep 3D leather armrest bolster synced live with seat upholstery colour changes
+        cabinRefs.doorCardPainters.push((leatherHex, _stitchHex, roughness) => {
+          matLeather3D.color.set(leatherHex);
+          if (typeof roughness === "number") {
+            matLeather3D.roughness = Math.max(0.42, Math.min(0.86, roughness));
+          }
+          matLeather3D.needsUpdate = true;
+        });
+      });
     }
 
     function loadModels() {
@@ -1482,6 +3261,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         glbGroup.visible = false;
         if (headlightBeamGroup) headlightBeamGroup.visible = false;
         platformGroup.visible = false;
+        carRoot.position.y = 0;
+        carRoot.rotation.y = 0;
+        turntableGroup.rotation.y = 0;
         scene.environmentIntensity = 0.92;
         syncCabinPlacement();
 
@@ -1513,8 +3295,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         ensureCabinLoaded(applyCabinCam);
       } else {
         glbGroup.visible = true;
-        if (headlightBeamGroup) headlightBeamGroup.visible = true;
+        if (headlightBeamGroup) headlightBeamGroup.visible = false;
         platformGroup.visible = true;
+        carRoot.position.y = TURNTABLE_H;
         scene.environmentIntensity = 0.72;
         syncCabinPlacement();
 
@@ -1908,12 +3691,12 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">SEAT COVER COLOUR (LIVE 3D SEATS)</span>
             <div class="sr3d-swatch-row">
               ${SEAT_COLORS.map(
-                (c) => `
+          (c) => `
                 <button type="button" class="sr3d-swatch ${sel.colorId === c.id ? "is-active" : ""}" data-seat-color="${escapeHtml(c.id)}" title="${escapeHtml(c.label)}">
                   <span class="sr3d-swatch-dot" style="background:${escapeHtml(c.hex)}"></span>
                   <span>${escapeHtml(c.label)}</span>
                 </button>`
-              ).join("")}
+        ).join("")}
             </div>
             <p class="sr3d-spec-note">${escapeHtml(seatColObj.photoNote || "")}</p>
           </div>
@@ -1921,16 +3704,16 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">MATERIAL</span>
             <div class="sr3d-chip-row">
               ${SEAT_MATERIALS.map(
-                (m) => `<button type="button" class="sr3d-chip ${sel.materialId === m.id ? "is-active" : ""}" data-seat-mat="${escapeHtml(m.id)}">${escapeHtml(m.label)}</button>`
-              ).join("")}
+          (m) => `<button type="button" class="sr3d-chip ${sel.materialId === m.id ? "is-active" : ""}" data-seat-mat="${escapeHtml(m.id)}">${escapeHtml(m.label)}</button>`
+        ).join("")}
             </div>
           </div>
           <div class="sr3d-opt-group">
             <span class="sr3d-opt-label">STITCHING OPTION</span>
             <div class="sr3d-chip-row">
               ${SEAT_STITCHINGS.map(
-                (st) => `<button type="button" class="sr3d-chip ${sel.stitchingId === st.id ? "is-active" : ""}" data-seat-stitch="${escapeHtml(st.id)}">${escapeHtml(st.label)}</button>`
-              ).join("")}
+          (st) => `<button type="button" class="sr3d-chip ${sel.stitchingId === st.id ? "is-active" : ""}" data-seat-stitch="${escapeHtml(st.id)}">${escapeHtml(st.label)}</button>`
+        ).join("")}
             </div>
           </div>
         `;
@@ -1940,11 +3723,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">BEAM &amp; COLOUR TEMPERATURE (LIVE 3D)</span>
             <div class="sr3d-chip-row">
               ${hs.options.beamStyles
-                .map(
-                  (b) =>
-                    `<button type="button" class="sr3d-chip ${sel.beamId === b.id ? "is-active" : ""}" data-hl-beam="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (b) =>
+                `<button type="button" class="sr3d-chip ${sel.beamId === b.id ? "is-active" : ""}" data-hl-beam="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -1954,11 +3737,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">CERAMIC FILM TINT SHADE (LIVE 3D GLASS)</span>
             <div class="sr3d-chip-row">
               ${hs.options.shades
-                .map(
-                  (sh) =>
-                    `<button type="button" class="sr3d-chip ${sel.shadeId === sh.id ? "is-active" : ""}" data-win-shade="${escapeHtml(sh.id)}">${escapeHtml(sh.label)} (${escapeHtml(sh.vlt)})</button>`
-                )
-                .join("")}
+            .map(
+              (sh) =>
+                `<button type="button" class="sr3d-chip ${sel.shadeId === sh.id ? "is-active" : ""}" data-win-shade="${escapeHtml(sh.id)}">${escapeHtml(sh.label)} (${escapeHtml(sh.vlt)})</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -1968,22 +3751,22 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">SCREEN SIZE FITMENT</span>
             <div class="sr3d-chip-row">
               ${hs.options.sizes
-                .map(
-                  (sz) =>
-                    `<button type="button" class="sr3d-chip ${sel.sizeId === sz.id ? "is-active" : ""}" data-info-size="${escapeHtml(sz.id)}">${escapeHtml(sz.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (sz) =>
+                `<button type="button" class="sr3d-chip ${sel.sizeId === sz.id ? "is-active" : ""}" data-info-size="${escapeHtml(sz.id)}">${escapeHtml(sz.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
           <div class="sr3d-opt-group">
             <span class="sr3d-opt-label">INTERFACE CAPABILITY</span>
             <div class="sr3d-chip-row">
               ${hs.options.uiModes
-                .map(
-                  (um) =>
-                    `<button type="button" class="sr3d-chip ${sel.uiModeId === um.id ? "is-active" : ""}" data-info-mode="${escapeHtml(um.id)}">${escapeHtml(um.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (um) =>
+                `<button type="button" class="sr3d-chip ${sel.uiModeId === um.id ? "is-active" : ""}" data-info-mode="${escapeHtml(um.id)}">${escapeHtml(um.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -1993,11 +3776,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">CLUSTER DISPLAY LAYOUT</span>
             <div class="sr3d-chip-row">
               ${hs.options.themes
-                .map(
-                  (th) =>
-                    `<button type="button" class="sr3d-chip ${sel.themeId === th.id ? "is-active" : ""}" data-clus-theme="${escapeHtml(th.id)}">${escapeHtml(th.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (th) =>
+                `<button type="button" class="sr3d-chip ${sel.themeId === th.id ? "is-active" : ""}" data-clus-theme="${escapeHtml(th.id)}">${escapeHtml(th.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -2007,11 +3790,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">MIRROR DISPLAY OPTION</span>
             <div class="sr3d-chip-row">
               ${hs.options.modes
-                .map(
-                  (md) =>
-                    `<button type="button" class="sr3d-chip ${sel.modeId === md.id ? "is-active" : ""}" data-mir-mode="${escapeHtml(md.id)}">${escapeHtml(md.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (md) =>
+                `<button type="button" class="sr3d-chip ${sel.modeId === md.id ? "is-active" : ""}" data-mir-mode="${escapeHtml(md.id)}">${escapeHtml(md.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -2025,11 +3808,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">TRIM FINISH</span>
             <div class="sr3d-chip-row">
               ${hs.options.finishes
-                .map(
-                  (fn) =>
-                    `<button type="button" class="sr3d-chip ${sel.finishId === fn.id ? "is-active" : ""}" data-audio-finish="${escapeHtml(fn.id)}">${escapeHtml(fn.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (fn) =>
+                `<button type="button" class="sr3d-chip ${sel.finishId === fn.id ? "is-active" : ""}" data-audio-finish="${escapeHtml(fn.id)}">${escapeHtml(fn.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -2039,11 +3822,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">CROSSOVER CONFIGURATION</span>
             <div class="sr3d-chip-row">
               ${hs.options.configs
-                .map(
-                  (cf) =>
-                    `<button type="button" class="sr3d-chip ${sel.configId === cf.id ? "is-active" : ""}" data-xover-cfg="${escapeHtml(cf.id)}">${escapeHtml(cf.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (cf) =>
+                `<button type="button" class="sr3d-chip ${sel.configId === cf.id ? "is-active" : ""}" data-xover-cfg="${escapeHtml(cf.id)}">${escapeHtml(cf.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -2057,11 +3840,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">CAMERA CONFIGURATION</span>
             <div class="sr3d-chip-row">
               ${hs.options.models
-                .map(
-                  (cm) =>
-                    `<button type="button" class="sr3d-chip ${sel.modelId === cm.id ? "is-active" : ""}" data-cam-model="${escapeHtml(cm.id)}">${escapeHtml(cm.label)}</button>`
-                )
-                .join("")}
+            .map(
+              (cm) =>
+                `<button type="button" class="sr3d-chip ${sel.modelId === cm.id ? "is-active" : ""}" data-cam-model="${escapeHtml(cm.id)}">${escapeHtml(cm.label)}</button>`
+            )
+            .join("")}
             </div>
           </div>
         `;
@@ -2074,14 +3857,14 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">AVAILABLE RACEX MODELS (${matches.length})</span>
             <div class="sr3d-model-list">
               ${matches
-                .map(
-                  (m) => `
+            .map(
+              (m) => `
                 <button type="button" class="sr3d-model-item ${activeSku && activeSku.id === m.id ? "is-active" : ""}" data-sku-select="${escapeHtml(m.id)}">
                   <span class="sr3d-model-name">${escapeHtml(m.name)}</span>
                   <span class="sr3d-model-price">${m.pricePaise > 0 && store ? escapeHtml(store.formatINR(m.pricePaise)) : "Enquiry"}</span>
                 </button>`
-                )
-                .join("")}
+            )
+            .join("")}
             </div>
           </div>`
           : "";
@@ -2109,11 +3892,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span class="sr3d-opt-label">AVAILABLE VARIANTS</span>
             <div class="sr3d-chip-row">
               ${activeSku.variants
-                .map(
-                  (v) =>
-                    `<button type="button" class="sr3d-chip ${sel.variant === v ? "is-active" : ""}" data-variant-pick="${escapeHtml(v)}">${escapeHtml(v)}</button>`
-                )
-                .join("")}
+            .map(
+              (v) =>
+                `<button type="button" class="sr3d-chip ${sel.variant === v ? "is-active" : ""}" data-variant-pick="${escapeHtml(v)}">${escapeHtml(v)}</button>`
+            )
+            .join("")}
             </div>
           </div>`
           : "";
@@ -2132,6 +3915,97 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             ? `<div class="sr3d-prod-thumb"><img src="${escapeHtml(leadImg)}" alt="${escapeHtml(hs.name)}" /></div>`
             : "";
 
+      const HOTSPOT_VIDEO_CARDS = {
+        "led-headlights": {
+          video: "/assets/videos/led-headlight-bg.mp4",
+          kicker: "LED HEADLIGHTS · LIVE PREVIEW",
+          cta: "EXPLORE LED HEADLIGHTS",
+          href: "#/shop?cat=LED%20Headlight%20Bulbs"
+        },
+        "car-windows": {
+          video: "/assets/videos/car-glass-films-bg.mp4",
+          kicker: "CAR GLASS FILMS · LIVE PREVIEW",
+          cta: "EXPLORE GLASS FILMS",
+          href: "#/shop?cat=Car%20Glass%20Films"
+        },
+        "android-infotainment": {
+          video: "/assets/videos/android-systems-bg.mp4",
+          kicker: "ANDROID SYSTEMS · LIVE PREVIEW",
+          cta: "EXPLORE ANDROID SYSTEMS",
+          href: "#/shop?cat=Android%20Systems"
+        },
+        "digital-cluster": {
+          video: "/assets/videos/android-frames-bg.mp4",
+          kicker: "DIGITAL CLUSTER · LIVE PREVIEW",
+          cta: "EXPLORE ALL ACCESSORIES",
+          href: "#/shop"
+        },
+        "digital-mirror": {
+          video: "/assets/videos/android-frames-bg.mp4",
+          kicker: "DIGITAL MIRROR · LIVE PREVIEW",
+          cta: "EXPLORE ALL ACCESSORIES",
+          href: "#/shop"
+        },
+        "silk-dome-tweeters": {
+          video: "/assets/videos/car-speakers-bg.mp4",
+          kicker: "CAR SPEAKERS · LIVE PREVIEW",
+          cta: "EXPLORE CAR SPEAKERS",
+          href: "#/shop?cat=Car%20Speakers"
+        },
+        "midrange-speakers": {
+          video: "/assets/videos/car-speakers-bg.mp4",
+          kicker: "CAR SPEAKERS · LIVE PREVIEW",
+          cta: "EXPLORE CAR SPEAKERS",
+          href: "#/shop?cat=Car%20Speakers"
+        },
+        woofers: {
+          video: "/assets/videos/car-speakers-bg.mp4",
+          kicker: "CAR SPEAKERS · LIVE PREVIEW",
+          cta: "EXPLORE CAR SPEAKERS",
+          href: "#/shop?cat=Car%20Speakers"
+        },
+        "crossover-3way": {
+          video: "/assets/videos/car-speakers-bg.mp4",
+          kicker: "3-WAY AUDIO · LIVE PREVIEW",
+          cta: "EXPLORE CAR SPEAKERS",
+          href: "#/shop?cat=Car%20Speakers"
+        },
+        "front-dash-cam": {
+          video: "/assets/videos/led-projectors-bg.mp4",
+          kicker: "DASH CAMERAS · LIVE PREVIEW",
+          cta: "EXPLORE ALL ACCESSORIES",
+          href: "#/shop"
+        },
+        "compact-cam": {
+          video: "/assets/videos/led-projectors-bg.mp4",
+          kicker: "COMPACT CAMERA · LIVE PREVIEW",
+          cta: "EXPLORE ALL ACCESSORIES",
+          href: "#/shop"
+        },
+        "seat-covers": {
+          video: "/assets/videos/seat-covers-bg.mp4",
+          kicker: "SEAT COVERS & COMFORT · LIVE PREVIEW",
+          cta: "EXPLORE SEATS & CUSHIONS",
+          href: "#/shop?cat=Headrests%20%26%20Cushions"
+        }
+      };
+
+      const heroCard = HOTSPOT_VIDEO_CARDS[hs.id];
+      const priceBoxHtml = heroCard
+        ? `
+            <div class="sr3d-android-hero">
+              <video class="sr3d-android-hero-video" src="${escapeHtml(heroCard.video)}" autoplay muted loop playsinline preload="metadata"></video>
+              <div class="sr3d-android-hero-scrim"></div>
+              <div class="sr3d-android-hero-content">
+                <span class="sr3d-android-hero-kicker">${escapeHtml(heroCard.kicker)}</span>
+                <div class="sr3d-price-box sr3d-price-box--overlay">${priceBadge}</div>
+                <a href="${escapeHtml(heroCard.href)}" class="btn btn-gold-primary btn-full sr3d-android-nav-btn">
+                  ${escapeHtml(heroCard.cta)} &rarr;
+                </a>
+              </div>
+            </div>`
+        : `<div class="sr3d-price-box">${priceBadge}</div>`;
+
       customPanelBody.innerHTML = `
         <div class="sr3d-asset-pill ${hs.assetSource === "GLB_MESH" ? "is-glb" : "is-kit"}">
           ${hs.assetSource === "GLB_MESH" ? "EXTERIOR 3D MESH" : "3D CABIN GLB"} · ${escapeHtml(hs.assetNote)}
@@ -2139,7 +4013,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 
         ${seatHeroHtml}
 
-        <div class="sr3d-price-box">${priceBadge}</div>
+        ${priceBoxHtml}
 
         ${modelsHtml}
         ${customControlsHtml}
@@ -2151,15 +4025,21 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
           <button type="button" class="btn btn-gold-primary btn-full" id="sr3d-apply-build-btn">
             SELECT FOR BUILD SUMMARY
           </button>
-          ${
-            activeSku && activeSku.id && activeSku.stock > 0
-              ? `<button type="button" class="btn btn-outline btn-full" id="sr3d-add-cart-btn" data-sku-id="${escapeHtml(activeSku.id)}">
+          ${activeSku && activeSku.id && activeSku.stock > 0
+          ? `<button type="button" class="btn btn-outline btn-full" id="sr3d-add-cart-btn" data-sku-id="${escapeHtml(activeSku.id)}">
                    ADD SKU TO GARAGE CART
                  </button>`
-              : ""
-          }
+          : ""
+        }
         </div>
       `;
+
+      const androidHeroVideo = customPanelBody.querySelector(".sr3d-android-hero-video");
+      if (androidHeroVideo) {
+        androidHeroVideo.muted = true;
+        const p = androidHeroVideo.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
 
       const commitSelection = (rerender = true) => {
         state.selections[hs.id] = sel;
@@ -2368,12 +4248,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 
       summaryBody.innerHTML = `
         <div class="sr3d-sum-list">
-          ${
-            rows.length === 0
-              ? `<p class="sr3d-spec-note">No accessories selected yet. Click any 3D component on the car to configure it.</p>`
-              : rows
-                  .map(
-                    (r) => `
+          ${rows.length === 0
+          ? `<p class="sr3d-spec-note">No accessories selected yet. Click any 3D component on the car to configure it.</p>`
+          : rows
+            .map(
+              (r) => `
               <div class="sr3d-sum-row">
                 <div>
                   <div class="sr3d-sum-title">${escapeHtml(r.name)}</div>
@@ -2388,9 +4267,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
                   </div>
                 </div>
               </div>`
-                  )
-                  .join("")
-          }
+            )
+            .join("")
+        }
         </div>
 
         <div class="sr3d-sum-totals">
@@ -2398,11 +4277,10 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
             <span>VERIFIED SKU SUBTOTAL</span>
             <strong>${store ? escapeHtml(store.formatINR(verifiedSubtotalPaise)) : "₹" + verifiedSubtotalPaise / 100}</strong>
           </div>
-          ${
-            enquiryOnlyCount > 0
-              ? `<div class="sr3d-sum-note">+ ${enquiryOnlyCount} custom/enquiry item(s) quoted by studio after vehicle check</div>`
-              : ""
-          }
+          ${enquiryOnlyCount > 0
+          ? `<div class="sr3d-sum-note">+ ${enquiryOnlyCount} custom/enquiry item(s) quoted by studio after vehicle check</div>`
+          : ""
+        }
         </div>
 
         <div class="sr3d-panel-actions">
@@ -2782,15 +4660,24 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         controls.target.lerp(scrollCamState.target, alpha);
       }
 
-      controls.autoRotate = Boolean(
-        state.autoOrbit &&
-          !state.userInteracted &&
-          !scrollCamState.active &&
-          !camAnim.active &&
-          state.viewMode === "exterior" &&
-          !reducedMotion
-      );
-      controls.autoRotateSpeed = 0.9;
+      // Smooth 360° auto-show turntable rotation (spins display stand + car together;
+      // pauses cleanly when a door is open, a hotspot is selected, or inside cabin view)
+      controls.autoRotate = false;
+      const anyDoorActive =
+        doorState.FL.open || doorState.FR.open ||
+        Math.abs(doorState.FL.current) > 0.02 || Math.abs(doorState.FR.current) > 0.02;
+      const shouldSpinStand =
+        state.viewMode === "exterior" &&
+        !anyDoorActive &&
+        !state.selectedHotspotId &&
+        !reducedMotion;
+      let standMoving = false;
+      if (shouldSpinStand) {
+        const dAng = dt * 0.28;
+        turntableGroup.rotation.y += dAng;
+        carRoot.rotation.y += dAng;
+        standMoving = true;
+      }
 
       // Wheel rotation during driving mode or scroll scrub
       const spin = (state.driving ? dt * 5.2 : 0) + scrollWheelVelocity;
@@ -2820,6 +4707,20 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         }
       });
 
+      // Keep internal firewall seal and 3D door-card hardware hidden when doors are closed
+      // so the closed exterior car body stays 100% spotless and factory-clean.
+      const fwSeal = glbGroup.getObjectByName("RACEX_FirewallSeal");
+      if (fwSeal) {
+        fwSeal.visible =
+          Math.abs(doorState.FL.current) > 0.02 || Math.abs(doorState.FR.current) > 0.02;
+      }
+      ["FL", "FR"].forEach((side) => {
+        const ds = doorState[side];
+        if (!ds || !ds.pivot) return;
+        const hw = ds.pivot.getObjectByName("RACEX_DoorHardware3D_" + side);
+        if (hw) hw.visible = Math.abs(ds.current) > 0.02;
+      });
+
       controls.update();
 
       // Smooth interior/exterior FOV transition
@@ -2838,7 +4739,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         controls.target.z = Math.max(-1.50, Math.min(0.85, controls.target.z));
       }
 
-      updateProjectedPins(doorMoving);
+      updateProjectedPins(doorMoving || standMoving);
       renderer.render(scene, camera);
     }
 
@@ -2866,6 +4767,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
         }
       });
 
+      if (cleanupVideoWall) cleanupVideoWall();
       dracoLoader.dispose();
       pmrem.dispose();
       envTex.dispose();

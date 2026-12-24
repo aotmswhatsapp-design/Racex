@@ -16,7 +16,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--bg-base);
+  background: #0a0b0e;
 }
 
 .sr3d-canvas-wrap {
@@ -159,7 +159,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: radial-gradient(circle at 50% 50%, rgba(18, 18, 18, 0.72), rgba(0, 0, 0, 0.92));
+  background: radial-gradient(circle at 50% 50%, rgba(28, 32, 38, 0.78), rgba(10, 12, 16, 0.94));
 }
 
 .sr3d-loader[hidden],
@@ -228,26 +228,28 @@
   gap: 6px;
   padding: 7px 11px;
   border-radius: 4px;
-  border: 1px solid rgba(254, 254, 254, 0.18);
-  background: rgba(0, 0, 0, 0.90);
-  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 16, 20, 0.78);
+  color: #e4e8ef;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
   transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .sr3d-ctrl-btn:hover {
-  border-color: rgba(204, 156, 45, 0.72);
-  color: var(--racex-white);
+  border-color: rgba(240, 190, 64, 0.72);
+  color: #ffffff;
 }
 
 .sr3d-ctrl-btn.is-active {
-  background: rgba(204, 156, 45, 0.22);
-  border-color: var(--racex-gold-bright);
-  color: var(--racex-gold-bright);
+  background: rgba(204, 156, 45, 0.24);
+  border-color: #fbc131;
+  color: #fbc131;
 }
 
 .sr3d-ctrl-summary {
@@ -285,11 +287,13 @@
   align-self: flex-start;
   padding: 5px 10px;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.90);
-  border: 1px solid rgba(254, 254, 254, 0.12);
+  background: rgba(14, 16, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--fog);
+  color: #cfd6e1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(10px);
 }
 
 .sr3d-note-dot {
@@ -313,27 +317,29 @@
   gap: 5px;
   padding: 5px 9px;
   border-radius: 4px;
-  border: 1px solid rgba(254, 254, 254, 0.14);
-  background: rgba(0, 0, 0, 0.90);
-  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 16, 20, 0.78);
+  color: #dce1ea;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(10px);
   transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
 .sr3d-hs-pill:hover,
 .sr3d-hs-pill.is-active {
-  border-color: var(--racex-gold-bright);
-  background: rgba(204, 156, 45, 0.2);
-  color: var(--racex-white);
+  border-color: #fbc131;
+  background: rgba(204, 156, 45, 0.24);
+  color: #ffffff;
 }
 
 .sr3d-hs-num {
-  color: var(--orange);
-  font-weight: 600;
+  color: #f0be40;
+  font-weight: 700;
 }
 
 .sr3d-return-bar {
@@ -357,14 +363,15 @@
   appearance: none;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid var(--racex-gold-bright);
-  background: rgba(0, 0, 0, 0.94);
-  color: var(--racex-gold-bright);
+  border: 1px solid #fbc131;
+  background: rgba(14, 16, 20, 0.88);
+  color: #fbc131;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.12em;
   cursor: pointer;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(10px);
 }
 
 .sr3d-cabin-views {
@@ -373,8 +380,10 @@
   gap: 4px;
   padding: 4px 6px;
   border-radius: 14px;
-  border: 1px solid rgba(254, 254, 254, 0.18);
-  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 16, 20, 0.84);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(10px);
 }
 
 .sr3d-swatch-hero {
@@ -426,7 +435,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-secondary);
+  color: #cfd6e1;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.08em;
@@ -435,7 +444,7 @@
 
 .sr3d-cv-btn.is-active {
   background: rgba(204, 156, 45, 0.24);
-  color: var(--racex-gold-bright);
+  color: #fbc131;
 }
 
 .sr3d-panel {
@@ -550,6 +559,68 @@
   font-size: 10.5px;
   line-height: 1.4;
   color: var(--gold-champagne);
+}
+
+.sr3d-android-hero {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(204, 156, 45, 0.55);
+  min-height: 168px;
+  display: flex;
+  align-items: flex-end;
+  background: #0a0b0e;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.sr3d-android-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.sr3d-android-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 11, 14, 0.25) 0%, rgba(10, 11, 14, 0.68) 52%, rgba(10, 11, 14, 0.94) 100%);
+  pointer-events: none;
+}
+
+.sr3d-android-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sr3d-android-hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: #fbc131;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.sr3d-price-box--overlay {
+  background: rgba(10, 11, 14, 0.68);
+  border-left: 3px solid #fbc131;
+  backdrop-filter: blur(6px);
+}
+
+.sr3d-android-nav-btn {
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
 }
 
 .sr3d-opt-group {

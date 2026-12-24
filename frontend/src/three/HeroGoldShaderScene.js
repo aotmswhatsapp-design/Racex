@@ -144,19 +144,20 @@ const FRAGMENT_SHADER = /* glsl */ `
         ellipseMask(sampleUv, mix(vec2(0.50, 0.556), vec2(0.205, 0.532), t3), vec2(0.028, 0.032), 0.28) +
         ellipseMask(sampleUv, mix(vec2(0.53, 0.575), vec2(0.688, 0.596), t3), vec2(0.026, 0.022), 0.28)
       ) * w3;
-      // Side/3/4 wheel center caps & front hood/grille area (f4)
+      // Side/3/4 wheel center caps & front hood badge (f4 — fade hood ellipse before right headlight rotates into it)
+      float f4HoodFade = 1.0 - smoothstep(240.0, 260.0, f);
       float sideLogo = (
         ellipseMask(sampleUv, vec2(0.562, 0.652), vec2(0.024, 0.032), 0.30) +
         ellipseMask(sampleUv, vec2(0.208, 0.655), vec2(0.024, 0.032), 0.30) +
-        ellipseMask(sampleUv, vec2(0.778, 0.536), vec2(0.024, 0.022), 0.30)
+        ellipseMask(sampleUv, vec2(0.778, 0.536), vec2(0.020, 0.018), 0.30) * f4HoodFade
       ) * w4;
-      // Front view hood BMW roundel & kidney grille ///M badge (f5)
+      // Front view hood BMW roundel & kidney grille ///M badge (settled straight-on f5 only — clear of both headlights)
+      float t5Front = smoothstep(355.0, 366.0, f);
       float frontLogo = (
-        ellipseMask(sampleUv, vec2(0.50, 0.560), vec2(0.036, 0.036), 0.25) +
-        ellipseMask(sampleUv, vec2(0.580, 0.618), vec2(0.028, 0.020), 0.25)
-      ) * w5;
-      float fShift = inBox(sampleUv, vec4(0.45, 0.44, 0.72, 0.66), 0.04) * w5;
-      float badgeHit = clamp((rearLogo + midLogo + sideLogo + frontLogo) * max(isBadgeTone, 0.45) + fShift * isBadgeTone, 0.0, 1.0);
+        ellipseMask(sampleUv, vec2(0.500, 0.566), vec2(0.019, 0.019), 0.25) +
+        ellipseMask(sampleUv, vec2(0.582, 0.619), vec2(0.017, 0.012), 0.25)
+      ) * t5Front;
+      float badgeHit = clamp((rearLogo + midLogo + sideLogo + frontLogo) * max(isBadgeTone, 0.45), 0.0, 1.0);
       if (badgeHit > 0.01) {
         vec3 cleanPaint = min(
           texture2D(uTex, clamp(sampleUv + vec2(0.0, -0.028), 0.0, 1.0)).rgb,
